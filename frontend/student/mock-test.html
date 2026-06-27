@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Mock Tests – AI Placement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/styles.css"/>
+    <style>
+        .test-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:22px;transition:var(--transition);cursor:pointer;position:relative;overflow:hidden;}
+        .test-card:hover{box-shadow:var(--shadow);border-color:var(--amber);transform:translateY(-2px);}
+        .test-card .test-icon{width:56px;height:56px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px;}
+        .test-card .ai-pill{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,#8b5cf6,#3b82f6);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.5px;}
+        .option-btn{width:100%;text-align:left;padding:13px 16px;border:2px solid var(--border);border-radius:var(--radius);background:var(--white);font-size:14px;cursor:pointer;transition:var(--transition);margin-bottom:10px;font-family:inherit;color:var(--text);display:flex;align-items:center;gap:12px;}
+        .option-btn .opt-letter{width:26px;height:26px;border-radius:6px;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text-muted);flex-shrink:0;}
+        .option-btn:hover:not(:disabled){border-color:var(--amber);background:var(--amber-glow);}
+        .option-btn.correct{border-color:#22c55e !important;background:#dcfce7 !important;color:#166534 !important;}
+        .option-btn.correct .opt-letter{background:#22c55e;color:#fff;}
+        .option-btn.wrong{border-color:#ef4444 !important;background:#fee2e2 !important;color:#991b1b !important;}
+        .option-btn.wrong .opt-letter{background:#ef4444;color:#fff;}
+        .timer-ring{width:62px;height:62px;border-radius:50%;border:4px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;font-family:'Sora',sans-serif;color:var(--navy);transition:border-color .3s;}
+        .timer-ring.urgent{border-color:#ef4444;color:#ef4444;animation:pulse 1s infinite;}
+        @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+        .score-display{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:var(--radius-lg);padding:36px;text-align:center;}
+        .q-progress-track{height:5px;background:var(--gray-200);border-radius:99px;margin-bottom:20px;overflow:hidden;}
+        .q-progress-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--teal));border-radius:99px;transition:width .4s ease;}
+        .ai-loading{display:flex;flex-direction:column;gap:14px;padding:20px 0;}
+        .skeleton{border-radius:8px;background:linear-gradient(90deg,var(--gray-100) 25%,var(--gray-200) 50%,var(--gray-100) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;}
+        @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+        .sk-line{height:14px;} .sk-wide{width:90%;} .sk-med{width:65%;}
+        .sk-opt{height:46px;border-radius:var(--radius);}
+        .ai-question-badge{display:inline-flex;align-items:center;gap:5px;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:10px;}
+        [data-theme="dark"] .option-btn{background:#1f2937;border-color:#374151;color:var(--text);}
+        [data-theme="dark"] .option-btn .opt-letter{background:#374151;color:#94a3b8;}
+        [data-theme="dark"] .option-btn:hover:not(:disabled){background:rgba(245,158,11,.1);border-color:var(--amber);}
+        [data-theme="dark"] .test-card{background:#1f2937;border-color:#374151;}
+        [data-theme="dark"] .skeleton{background:linear-gradient(90deg,#1f2937 25%,#374151 50%,#1f2937 75%);background-size:200% 100%;}
+        [data-theme="dark"] .q-progress-track{background:#374151;}
+    </style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><div class="brand-icon">🎓</div><h2>Campus Placement</h2><span>Student Portal</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <div class="nav-item" data-page="dashboard.html"><div class="nav-icon">📊</div><span>Dashboard</span></div>
+            <div class="nav-item" data-page="jobs.html"><div class="nav-icon">💼</div><span>Browse Jobs</span></div>
+            <div class="nav-item" data-page="applications.html"><div class="nav-icon">📋</div><span>My Applications</span></div>
+            <div class="nav-section">AI Features</div>
+            <div class="nav-item" data-page="skill-analysis.html"><div class="nav-icon">🧠</div><span>Skill Analysis</span></div>
+            <div class="nav-item" data-page="skill-gap.html"><div class="nav-icon">📈</div><span>Skill Gap</span></div>
+            <div class="nav-item" data-page="resume-parser.html"><div class="nav-icon">📄</div><span>Resume Parser</span></div>
+            <div class="nav-item" data-page="learning.html"><div class="nav-icon">📚</div><span>Learning Path</span></div>
+            <div class="nav-item active" data-page="mock-test.html"><div class="nav-icon">📝</div><span>Mock Tests</span></div>
+            <div class="nav-section">Account</div>
+            <div class="nav-item" data-page="profile.html"><div class="nav-icon">👤</div><span>My Profile</span></div>
+            <div class="nav-item" data-page="chatbot.html"><div class="nav-icon">🤖</div><span>AI Career Guide</span></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user"><div class="s-avatar" id="s-avatar">S</div><div class="s-info"><div class="s-name" id="s-name">Student</div><div class="s-role" id="s-role">Student</div></div><button class="btn-logout">🚪 Logout</button></div>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>📝 Mock Tests & Quizzes</h1><p id="topbar-sub">AI-generated fresh questions every attempt</p></div>
+            <div class="topbar-right">
+                <span style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#8b5cf6,#3b82f6);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;">🤖 AI Powered</span>
+                <button class="topbar-btn" id="sidebar-toggle">☰</button>
+            </div>
+        </div>
+        <div class="page">
+
+            <!-- TEST SELECTION -->
+            <div id="test-select-view">
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin-bottom:28px;">
+                    <div class="test-card" onclick="startTest('aptitude')">
+                        <span class="ai-pill">🤖 AI</span>
+                        <div class="test-icon" style="background:#fef3c7;">🧮</div>
+                        <h3 style="font-size:15px;margin-bottom:6px;">Aptitude Test</h3>
+                        <p style="font-size:13px;color:var(--text-muted);">Quantitative, logical reasoning & problem solving</p>
+                        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">⏱ 10 questions · 60s each</div>
+                        <div id="aptitude-best" style="margin-top:6px;font-size:12px;color:#22c55e;font-weight:600;"></div>
+                    </div>
+                    <div class="test-card" onclick="startTest('java')">
+                        <span class="ai-pill">🤖 AI</span>
+                        <div class="test-icon" style="background:#fee2e2;">☕</div>
+                        <h3 style="font-size:15px;margin-bottom:6px;">Java Quiz</h3>
+                        <p style="font-size:13px;color:var(--text-muted);">OOP, Collections, Exception Handling, Multithreading</p>
+                        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">⏱ 10 questions · 60s each</div>
+                        <div id="java-best" style="margin-top:6px;font-size:12px;color:#22c55e;font-weight:600;"></div>
+                    </div>
+                    <div class="test-card" onclick="startTest('sql')">
+                        <span class="ai-pill">🤖 AI</span>
+                        <div class="test-icon" style="background:#dbeafe;">🗄️</div>
+                        <h3 style="font-size:15px;margin-bottom:6px;">SQL Quiz</h3>
+                        <p style="font-size:13px;color:var(--text-muted);">Queries, Joins, Normalization, Indexes, Transactions</p>
+                        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">⏱ 10 questions · 60s each</div>
+                        <div id="sql-best" style="margin-top:6px;font-size:12px;color:#22c55e;font-weight:600;"></div>
+                    </div>
+                    <div class="test-card" onclick="startTest('verbal')">
+                        <span class="ai-pill">🤖 AI</span>
+                        <div class="test-icon" style="background:#f3e8ff;">📖</div>
+                        <h3 style="font-size:15px;margin-bottom:6px;">Verbal Ability</h3>
+                        <p style="font-size:13px;color:var(--text-muted);">Grammar, vocabulary, reading comprehension</p>
+                        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">⏱ 10 questions · 60s each</div>
+                        <div id="verbal-best" style="margin-top:6px;font-size:12px;color:#22c55e;font-weight:600;"></div>
+                    </div>
+                    <div class="test-card" onclick="startTest('python')">
+                        <span class="ai-pill">🤖 AI</span>
+                        <div class="test-icon" style="background:#dcfce7;">🐍</div>
+                        <h3 style="font-size:15px;margin-bottom:6px;">Python Quiz</h3>
+                        <p style="font-size:13px;color:var(--text-muted);">Syntax, OOP, data structures, libraries</p>
+                        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">⏱ 10 questions · 60s each</div>
+                        <div id="python-best" style="margin-top:6px;font-size:12px;color:#22c55e;font-weight:600;"></div>
+                    </div>
+                    <div class="test-card" onclick="startTest('os')">
+                        <span class="ai-pill">🤖 AI</span>
+                        <div class="test-icon" style="background:#e0e7ff;">💻</div>
+                        <h3 style="font-size:15px;margin-bottom:6px;">OS & Networks</h3>
+                        <p style="font-size:13px;color:var(--text-muted);">OS concepts, networking, protocols, security</p>
+                        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">⏱ 10 questions · 60s each</div>
+                        <div id="os-best" style="margin-top:6px;font-size:12px;color:#22c55e;font-weight:600;"></div>
+                    </div>
+                </div>
+                <div class="card" id="results-card" style="display:none;">
+                    <div class="card-header"><div><h3>📊 Your Test History</h3><p>Track your improvement over time</p></div>
+                        <button class="btn btn-outline btn-sm" onclick="clearHistory()">🗑 Clear</button></div>
+                    <div class="card-body p0 tbl-wrap">
+                        <table class="tbl"><thead><tr><th>Test</th><th>Score</th><th>%</th><th>Date</th><th>Result</th></tr></thead>
+                            <tbody id="results-tbody"></tbody></table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUIZ VIEW -->
+            <div id="quiz-view" style="display:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <div><h3 id="quiz-title">Quiz</h3><p id="quiz-sub">Loading…</p></div>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <div class="timer-ring" id="timer">60</div>
+                            <button class="btn btn-outline btn-sm" onclick="exitQuiz()">✕ Exit</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="q-progress-track"><div class="q-progress-fill" id="q-progress-fill" style="width:0%"></div></div>
+                        <div id="ai-loading-state" class="ai-loading">
+                            <div class="skeleton sk-line sk-wide"></div>
+                            <div class="skeleton sk-line sk-med"></div>
+                            <div style="height:8px;"></div>
+                            <div class="skeleton sk-opt"></div>
+                            <div class="skeleton sk-opt"></div>
+                            <div class="skeleton sk-opt"></div>
+                            <div class="skeleton sk-opt"></div>
+                            <div style="margin-top:10px;text-align:center;font-size:13px;color:var(--text-muted);">🤖 Generating your question with AI…</div>
+                        </div>
+                        <div id="question-content" style="display:none;">
+                            <div style="margin-bottom:16px;">
+                                <span class="ai-question-badge" id="ai-badge">🤖 AI Generated</span>
+                                <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:6px;" id="q-num">QUESTION 1</div>
+                                <div style="font-size:16px;font-weight:600;color:var(--navy);line-height:1.6;" id="q-text"></div>
+                            </div>
+                            <div id="q-options"></div>
+                            <div id="q-feedback" style="display:none;padding:14px;border-radius:var(--radius);margin-bottom:16px;font-size:13px;line-height:1.6;"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <div id="q-progress-lbl" style="font-size:13px;color:var(--text-muted);"></div>
+                                <button class="btn btn-amber" id="next-btn" onclick="nextQ()" style="display:none;">Next →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCORE VIEW -->
+            <div id="score-view" style="display:none;">
+                <div class="score-display" style="margin-bottom:24px;">
+                    <div style="font-size:14px;letter-spacing:2px;text-transform:uppercase;opacity:.6;margin-bottom:8px;" id="score-test-name">Test Complete</div>
+                    <div style="font-size:72px;font-weight:800;font-family:'Sora',sans-serif;" id="final-score">8/10</div>
+                    <div style="font-size:18px;opacity:.8;margin-bottom:6px;" id="score-msg">Excellent!</div>
+                    <div style="font-size:13px;opacity:.5;margin-bottom:24px;" id="ai-note">Questions generated by AI</div>
+                    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                        <button class="btn btn-amber" onclick="retakeTest()">🔄 Retake with New AI Questions</button>
+                        <button class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3);" onclick="exitQuiz()">← Back to Tests</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div><h3>📋 Answer Review</h3><p>Detailed explanation for every question</p></div></div>
+                    <div class="card-body" id="review-body"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="config.js"></script>
+<script src="../assets/js/utils.js"></script>
+<script>
+    if (!Auth.require('STUDENT')) throw 0;
+    setupSidebar('Student');
+
+    const FALLBACK = {
+        aptitude:[
+            {q:'If a train travels 60 km in 1 hour, how long to travel 300 km?',opts:['3 hours','4 hours','5 hours','6 hours'],ans:2,exp:'300 ÷ 60 = 5 hours'},
+            {q:'What is 15% of 400?',opts:['40','50','60','70'],ans:2,exp:'400 × 15/100 = 60'},
+            {q:'Find the odd one: 2, 4, 6, 9, 10',opts:['2','4','9','10'],ans:2,exp:'9 is the only odd number'},
+            {q:'A shopkeeper buys at ₹100 and sells at ₹120. Profit %?',opts:['10%','15%','20%','25%'],ans:2,exp:'(20/100)×100 = 20%'},
+            {q:'A can do a job in 10 days, B in 15 days. Together?',opts:['5 days','6 days','7 days','8 days'],ans:1,exp:'1/10+1/15 = 1/6, so 6 days'},
+            {q:'Next in series: 1, 1, 2, 3, 5, 8, ?',opts:['11','12','13','14'],ans:2,exp:'Fibonacci: 5+8=13'},
+            {q:'Average of 5 numbers is 20. Remove one, avg becomes 18. Removed?',opts:['24','26','28','30'],ans:2,exp:'5×20 - 4×18 = 28'},
+            {q:'6 workers finish in 8 days. Days for 4 workers?',opts:['10','11','12','14'],ans:2,exp:'6×8 = 4×d → d=12'},
+            {q:'Square root of 144?',opts:['10','11','12','13'],ans:2,exp:'12×12=144'},
+            {q:'Car travels 240 km in 4 hours. Speed?',opts:['50','55','60','65'],ans:2,exp:'240/4=60 km/h'},
+        ],
+        java:[
+            {q:'Which is NOT a feature of Java?',opts:['Platform independent','Pointer arithmetic','Object-oriented','Multithreaded'],ans:1,exp:'Java does not support pointer arithmetic'},
+            {q:'Output of: System.out.println(10 + 20 + "Hello");',opts:['1020Hello','30Hello','Hello30','Error'],ans:1,exp:'10+20=30, then "30Hello"'},
+            {q:'Keyword to prevent method overriding?',opts:['static','abstract','final','private'],ans:2,exp:'final prevents overriding'},
+            {q:'Default value of int in Java?',opts:['null','0','undefined','1'],ans:1,exp:'Default int is 0'},
+            {q:'Which collection maintains order & allows duplicates?',opts:['HashSet','TreeSet','ArrayList','HashMap'],ans:2,exp:'ArrayList maintains insertion order'},
+            {q:'Size of int in Java?',opts:['2 bytes','4 bytes','8 bytes','Platform dependent'],ans:1,exp:'int is always 4 bytes'},
+            {q:'Interface for serialization?',opts:['Runnable','Serializable','Cloneable','Comparable'],ans:1,exp:'java.io.Serializable'},
+            {q:'JVM stands for?',opts:['Java Virtual Memory','Java Virtual Machine','Java Version Manager','Java Variable Monitor'],ans:1,exp:'JVM = Java Virtual Machine'},
+            {q:'String s1="Hi"; String s2="Hi"; s1==s2 ?',opts:['false','true','Error','null'],ans:1,exp:'Literals share same pool reference'},
+            {q:'Exception when dividing int by zero?',opts:['NullPointerException','ArrayIndexOutOfBoundsException','ArithmeticException','NumberFormatException'],ans:2,exp:'ArithmeticException'},
+        ],
+        sql:[
+            {q:'SQL command to retrieve data?',opts:['INSERT','UPDATE','SELECT','DELETE'],ans:2,exp:'SELECT retrieves data'},
+            {q:'PRIMARY KEY characteristic?',opts:['Allows duplicates','Allows NULL','Uniquely identifies rows','Connects tables'],ans:2,exp:'PRIMARY KEY is unique and NOT NULL'},
+            {q:'JOIN returning all rows from both tables?',opts:['INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL OUTER JOIN'],ans:3,exp:'FULL OUTER JOIN returns all rows'},
+            {q:'Correct clause order?',opts:['SELECT,WHERE,FROM','SELECT,FROM,WHERE','FROM,WHERE,SELECT','WHERE,FROM,SELECT'],ans:1,exp:'SELECT…FROM…WHERE'},
+            {q:'Function to count rows?',opts:['SUM()','AVG()','COUNT()','MAX()'],ans:2,exp:'COUNT() counts rows'},
+            {q:'Clause to filter GROUP BY results?',opts:['WHERE','GROUP BY','HAVING','ORDER BY'],ans:2,exp:'HAVING filters grouped results'},
+            {q:'DISTINCT does?',opts:['Deletes duplicates','Returns unique values','Sorts results','Counts rows'],ans:1,exp:'DISTINCT removes duplicate values'},
+            {q:'DDL command to create a table?',opts:['ADD TABLE','NEW TABLE','CREATE TABLE','MAKE TABLE'],ans:2,exp:'CREATE TABLE'},
+            {q:'Purpose of INDEX?',opts:['Stores data','Speeds up queries','Encrypts data','Creates backups'],ans:1,exp:'Indexes speed up retrieval'},
+            {q:'FOREIGN KEY purpose?',opts:['A key from abroad','Links to PRIMARY KEY in another table','Key with NULL','Duplicate key'],ans:1,exp:'FOREIGN KEY references another table\'s PRIMARY KEY'},
+        ],
+        verbal:[
+            {q:'Correct spelling:',opts:['Accomodation','Accommodation','Acommodation','Acomodation'],ans:1,exp:'Double c, double m'},
+            {q:'Synonym for "Ephemeral":',opts:['Permanent','Short-lived','Vast','Ancient'],ans:1,exp:'Ephemeral = lasting very short time'},
+            {q:'"She sings _____ than her sister."',opts:['more beautiful','more beautifully','beautifuler','most beautifully'],ans:1,exp:'Adverb modifies verb "sings"'},
+            {q:'Antonym of "Verbose":',opts:['Talkative','Wordy','Concise','Eloquent'],ans:2,exp:'Verbose=wordy, antonym=concise'},
+            {q:'Grammatically correct:',opts:["She don't like coffee","She doesn't likes coffee","She doesn't like coffee","She not like coffee"],ans:2,exp:'"doesn\'t" + base verb'},
+            {q:'One-word for "Fear of heights":',opts:['Hydrophobia','Claustrophobia','Acrophobia','Agoraphobia'],ans:2,exp:'Acrophobia'},
+            {q:'"The world is a stage." — figure of speech?',opts:['Simile','Metaphor','Personification','Hyperbole'],ans:1,exp:'Metaphor — direct comparison'},
+            {q:'Plural of "Criterion":',opts:['Criterions','Criterias','Criteria','Criteriones'],ans:2,exp:'Criteria (Latin plural)'},
+            {q:'Synonym of "Benevolent":',opts:['Cruel','Kind','Strict','Lazy'],ans:1,exp:'Benevolent = kind and generous'},
+            {q:'Complete: "It\'s raining cats and ___"',opts:['mice','fish','dogs','birds'],ans:2,exp:'"raining cats and dogs"'},
+        ],
+        python:[
+            {q:'Which is a mutable data type?',opts:['tuple','string','list','int'],ans:2,exp:'Lists are mutable'},
+            {q:'len("Hello") returns?',opts:['4','5','6','Error'],ans:1,exp:'5 characters'},
+            {q:'type(5/2) in Python 3?',opts:["int","float","str","Error"],ans:1,exp:'/ always returns float'},
+            {q:'Keyword to define a function?',opts:['function','def','func','define'],ans:1,exp:'def keyword'},
+            {q:'// operator does?',opts:['Division','Floor division','Modulo','Power'],ans:1,exp:'// = floor division'},
+            {q:'Create a set in Python?',opts:['set=[]','set=()','set={}','set=set[]'],ans:2,exp:'{} without key:value = set'},
+            {q:'Lambda function is?',opts:['Named function','Anonymous function','Class method','Module'],ans:1,exp:'Lambda = anonymous function'},
+            {q:'Add element to list?',opts:['.add()','.insert()','.append()','.push()'],ans:2,exp:'.append() adds to end'},
+            {q:'"Hello"[1] returns?',opts:['H','e','l','Error'],ans:1,exp:'Index 1 = "e"'},
+            {q:'*args allows?',opts:['Keyword args','Variable positional args','Default values','No args'],ans:1,exp:'*args = variable positional arguments'},
+        ],
+        os:[
+            {q:'OS stands for?',opts:['Output System','Operating System','Open Source','Optical Storage'],ans:1,exp:'Operating System'},
+            {q:'Deadlock means?',opts:['Slow CPU','Processes waiting on each other forever','Memory overflow','Disk crash'],ans:1,exp:'Circular wait for resources'},
+            {q:'Scheduling that picks shortest job?',opts:['FCFS','SJF','Round Robin','Priority'],ans:1,exp:'SJF = Shortest Job First'},
+            {q:'Purpose of cache?',opts:['Store permanent data','Speed up access','Back up files','Manage processes'],ans:1,exp:'Cache stores frequently accessed data'},
+            {q:'TCP is a _____ protocol.',opts:['connectionless','unreliable','connection-oriented','broadcast'],ans:2,exp:'TCP ensures reliable delivery'},
+            {q:'OSI layer that handles IP addressing?',opts:['Data Link','Network','Transport','Application'],ans:1,exp:'Network Layer (Layer 3)'},
+            {q:'DNS does?',opts:['Sends emails','Translates domain to IP','Manages files','Encrypts data'],ans:1,exp:'DNS resolves domain names to IPs'},
+            {q:'A process is?',opts:['A program file','A program in execution','A hardware device','A system call'],ans:1,exp:'Process = executing program instance'},
+            {q:'Virtual memory uses?',opts:['Extra RAM','Disk space as RAM','A type of cache','Cloud storage'],ans:1,exp:'Virtual memory extends RAM using disk'},
+            {q:'HTTP default port?',opts:['21','22','80','443'],ans:2,exp:'HTTP=80, HTTPS=443'},
+        ]
+    };
+
+    const TEST_LABELS = {aptitude:'🧮 Aptitude',java:'☕ Java',sql:'🗄️ SQL',verbal:'📖 Verbal',python:'🐍 Python',os:'💻 OS & Networks'};
+    const AI_PROMPTS = {
+        aptitude:'Generate 10 multiple-choice aptitude questions for campus placement (quantitative, logical reasoning, time-speed-work, percentages). Vary difficulty.',
+        java:'Generate 10 multiple-choice Java programming quiz questions for campus placement (OOP, Collections, exceptions, JVM, output prediction). Vary difficulty.',
+        sql:'Generate 10 multiple-choice SQL quiz questions (SELECT, JOINs, aggregates, normalization, indexes). Vary difficulty.',
+        verbal:'Generate 10 multiple-choice verbal ability questions (grammar, vocabulary, synonyms/antonyms, fill-in-the-blank, idioms). Vary difficulty.',
+        python:'Generate 10 multiple-choice Python quiz questions (syntax, data types, OOP, output prediction, standard library). Vary difficulty.',
+        os:'Generate 10 multiple-choice OS & Networking questions (processes, scheduling, memory, TCP/IP, OSI, DNS). Vary difficulty.'
+    };
+
+    let curTest='', curQ=0, score=0, timerInterval=null, timeLeft=60, userAnswers=[], questions=[], aiGenerated=false;
+    const history = JSON.parse(localStorage.getItem('ps_test_history')||'[]');
+
+    async function generateAIQuestions(topic) {
+        const prompt = `${AI_PROMPTS[topic]}
+
+Return ONLY a JSON array with no markdown fences, no explanation. Format:
+[{"q":"question","opts":["A","B","C","D"],"ans":0,"exp":"explanation"}]
+Rules: exactly 10 items, exactly 4 options each, "ans" is 0-based index, explanation teaches why.`;
+
+        const API_BASE = window.APP_API || 'http://localhost:8080/api';
+        const token = localStorage.getItem('ps_token');
+
+        const res = await fetch(`${API_BASE}/student/ai/generate-questions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ prompt })
+        });
+
+        if (!res.ok) throw new Error(`API error: ${res.status}`);
+        const data = await res.json();
+        const text = data.choices[0].message.content;
+        const parsed = JSON.parse(text.replace(/```json|```/g,'').trim());
+        if (!Array.isArray(parsed)||parsed.length<5) throw new Error('Bad response');
+        return parsed.slice(0,10);
+    }
+
+    async function startTest(type) {
+        curTest=type; curQ=0; score=0; userAnswers=[]; questions=[]; aiGenerated=false;
+        document.getElementById('test-select-view').style.display='none';
+        document.getElementById('quiz-view').style.display='block';
+        document.getElementById('score-view').style.display='none';
+        document.getElementById('quiz-title').textContent=TEST_LABELS[type].replace(/^\S+ /,'')+' Quiz';
+        document.getElementById('quiz-sub').textContent='Generating AI questions…';
+        document.getElementById('ai-loading-state').style.display='flex';
+        document.getElementById('question-content').style.display='none';
+        try {
+            questions = await generateAIQuestions(type);
+            aiGenerated = true;
+        } catch(e) {
+            questions = [...FALLBACK[type]].sort(()=>Math.random()-.5);
+            aiGenerated = false;
+            Toast.show('Using practice questions ','warning');
+        }
+        showQ();
+    }
+
+    function showQ() {
+        const q=questions[curQ], total=questions.length;
+        document.getElementById('ai-loading-state').style.display='none';
+        document.getElementById('question-content').style.display='block';
+        document.getElementById('q-progress-fill').style.width=`${(curQ/total)*100}%`;
+        document.getElementById('quiz-sub').textContent=`Question ${curQ+1} of ${total}`;
+        document.getElementById('q-num').textContent=`QUESTION ${curQ+1} OF ${total}`;
+        document.getElementById('q-text').textContent=q.q;
+        const badge=document.getElementById('ai-badge');
+        badge.textContent=aiGenerated?'🤖 AI Generated':'📚 Practice Question';
+        badge.style.background=aiGenerated?'linear-gradient(135deg,#8b5cf6,#3b82f6)':'linear-gradient(135deg,#64748b,#475569)';
+        document.getElementById('q-options').innerHTML=q.opts.map((o,i)=>`
+            <button class="option-btn" onclick="selectOpt(${i},this)">
+                <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+                <span>${o}</span>
+            </button>`).join('');
+        document.getElementById('q-feedback').style.display='none';
+        document.getElementById('next-btn').style.display='none';
+        document.getElementById('q-progress-lbl').textContent=`Score: ${score} / ${curQ}`;
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval); timeLeft=60; updateTimer();
+        timerInterval=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerInterval);autoSkip();}},1000);
+    }
+    function updateTimer() {
+        const el=document.getElementById('timer');
+        el.textContent=timeLeft;
+        el.className='timer-ring'+(timeLeft<=10?' urgent':'');
+    }
+
+    function selectOpt(idx, btn) {
+        if(document.querySelectorAll('.option-btn')[0]?.disabled) return;
+        clearInterval(timerInterval);
+        const q=questions[curQ];
+        const correct=idx===q.ans;
+        if(correct) score++;
+        userAnswers.push({q:q.q,selected:idx,correct:q.ans,opts:q.opts,exp:q.exp});
+        document.querySelectorAll('.option-btn').forEach((b,i)=>{
+            b.disabled=true;
+            if(i===q.ans) b.classList.add('correct');
+            else if(i===idx&&!correct) b.classList.add('wrong');
+            b.querySelector('.opt-letter').textContent=i===q.ans?'✓':i===idx?'✗':String.fromCharCode(65+i);
+        });
+        const fb=document.getElementById('q-feedback');
+        fb.style.display='block';
+        fb.style.background=correct?'#dcfce7':'#fee2e2';
+        fb.style.border=`1px solid ${correct?'#bbf7d0':'#fca5a5'}`;
+        fb.style.color=correct?'#166534':'#991b1b';
+        fb.innerHTML=`${correct?'✅ Correct!':'❌ Incorrect'} — <strong>${q.exp}</strong>`;
+        document.getElementById('next-btn').style.display='block';
+        document.getElementById('q-progress-lbl').textContent=`Score: ${score} / ${curQ+1}`;
+    }
+
+    function autoSkip() {
+        clearInterval(timerInterval);
+        const q=questions[curQ];
+        userAnswers.push({q:q.q,selected:-1,correct:q.ans,opts:q.opts,exp:q.exp});
+        nextQ();
+    }
+
+    function nextQ() {
+        curQ++;
+        if(curQ>=questions.length){showScore();return;}
+        if(aiGenerated){
+            document.getElementById('ai-loading-state').style.display='flex';
+            document.getElementById('question-content').style.display='none';
+            setTimeout(showQ,350);
+        } else showQ();
+    }
+
+    function showScore() {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-view').style.display='none';
+        document.getElementById('score-view').style.display='block';
+        const total=questions.length, pct=Math.round((score/total)*100);
+        document.getElementById('score-test-name').textContent=TEST_LABELS[curTest];
+        document.getElementById('final-score').textContent=`${score}/${total}`;
+        document.getElementById('score-msg').textContent=pct>=80?'🏆 Excellent!':pct>=60?'👍 Good Job!':pct>=40?'📚 Keep Practicing!':'💪 Don\'t Give Up!';
+        document.getElementById('ai-note').textContent=aiGenerated?'✨ Questions generated fresh by  AI':'📚 Static practice questions used';
+        const rec={test:curTest,score:`${score}/${total}`,pct,date:new Date().toLocaleDateString('en-IN'),ai:aiGenerated};
+        history.unshift(rec);
+        localStorage.setItem('ps_test_history',JSON.stringify(history.slice(0,30)));
+        const best=Math.max(...history.filter(h=>h.test===curTest).map(h=>h.pct));
+        const bestEl=document.getElementById(curTest+'-best');
+        if(bestEl) bestEl.textContent=`Best: ${best}%`;
+        document.getElementById('review-body').innerHTML=userAnswers.map((a,i)=>`
+            <div style="padding:16px;border-bottom:1px solid var(--border);">
+                <div style="font-weight:600;font-size:13px;margin-bottom:10px;color:var(--navy);">${i+1}. ${a.q}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;">
+                    ${a.opts.map((o,j)=>`<span style="padding:4px 12px;border-radius:6px;font-size:12px;font-weight:${j===a.correct?700:500};background:${j===a.correct?'#dcfce7':j===a.selected&&j!==a.correct?'#fee2e2':'var(--gray-100)'};color:${j===a.correct?'#166534':j===a.selected&&j!==a.correct?'#991b1b':'var(--text-muted)'};">${j===a.correct?'✓ ':j===a.selected&&j!==a.correct?'✗ ':''}${o}</span>`).join('')}
+                    ${a.selected===-1?'<span style="background:#fef3c7;color:#92400e;padding:4px 12px;border-radius:6px;font-size:12px;">⏱ Time up</span>':''}
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);background:var(--gray-50);padding:8px 12px;border-radius:8px;">💡 ${a.exp}</div>
+            </div>`).join('');
+    }
+
+    function exitQuiz() {
+        clearInterval(timerInterval);
+        document.getElementById('test-select-view').style.display='block';
+        document.getElementById('quiz-view').style.display='none';
+        document.getElementById('score-view').style.display='none';
+        loadHistory();
+    }
+    function retakeTest(){const t=curTest;exitQuiz();startTest(t);}
+
+    function clearHistory() {
+        if(!confirm('Clear all test history?')) return;
+        localStorage.removeItem('ps_test_history');
+        history.length=0; loadHistory();
+        Object.keys(TEST_LABELS).forEach(t=>{const el=document.getElementById(t+'-best');if(el)el.textContent='';});
+        Toast.show('History cleared','success');
+    }
+
+    function loadHistory() {
+        const h=JSON.parse(localStorage.getItem('ps_test_history')||'[]');
+        if(!h.length){document.getElementById('results-card').style.display='none';return;}
+        document.getElementById('results-card').style.display='block';
+        Object.keys(TEST_LABELS).forEach(t=>{
+            const scores=h.filter(x=>x.test===t).map(x=>x.pct);
+            const best=scores.length?Math.max(...scores):0;
+            const el=document.getElementById(t+'-best');
+            if(el&&best>0) el.textContent=`Best: ${best}%`;
+        });
+        document.getElementById('results-tbody').innerHTML=h.slice(0,15).map(r=>{
+            const badge=r.pct>=80?'<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;">Excellent</span>':r.pct>=60?'<span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;">Good</span>':'<span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;">Practice More</span>';
+            const aiTag=r.ai?'<span style="background:#f3e8ff;color:#7c3aed;padding:1px 6px;border-radius:99px;font-size:10px;margin-left:4px;">🤖</span>':'';
+            return `<tr><td style="font-weight:600;">${TEST_LABELS[r.test]||r.test}${aiTag}</td><td style="font-weight:700;">${r.score}</td><td style="font-weight:700;color:${r.pct>=60?'#22c55e':'#f59e0b'};">${r.pct}%</td><td style="color:var(--text-muted);font-size:12px;">${r.date}</td><td>${badge}</td></tr>`;
+        }).join('');
+    }
+    loadHistory();
+</script>
+</body>
+</html>

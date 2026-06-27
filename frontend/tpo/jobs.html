@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>All Jobs – TPO Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/styles.css"/>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><div class="brand-icon">🎯</div><h2>Campus Placement</h2><span>TPO Admin Panel</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Overview</div>
+            <div class="nav-item" data-page="dashboard.html"><div class="nav-icon">📊</div><span>Dashboard</span></div>
+            <div class="nav-section">Manage</div>
+            <div class="nav-item" data-page="students.html"><div class="nav-icon">👨‍🎓</div><span>Students</span></div>
+            <div class="nav-item" data-page="companies.html"><div class="nav-icon">🏢</div><span>Companies</span></div>
+            <div class="nav-item active" data-page="jobs.html"><div class="nav-icon">💼</div><span>All Jobs</span></div>
+            <div class="nav-item" data-page="reports.html"><div class="nav-icon">📈</div><span>Reports</span></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="s-avatar" id="s-avatar">T</div>
+                <div class="s-info"><div class="s-name" id="s-name">TPO Admin</div><div class="s-role" id="s-role">Placement Officer</div></div>
+                <button class="btn-logout" title="Logout">🚪 Logout</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>All Job Postings</h1><p id="topbar-sub">Monitor and manage every campus opportunity</p></div>
+            <div class="topbar-right"><button class="topbar-btn" id="sidebar-toggle">☰</button></div>
+        </div>
+        <div class="page">
+
+            <div class="filter-bar">
+                <div class="search-wrap">
+                    <span class="si">🔍</span>
+                    <input class="form-control" id="q" placeholder="Search by role, company, location…" oninput="filterList()"/>
+                </div>
+                <div style="display:flex;gap:7px;">
+                    <button class="btn btn-primary btn-sm" data-s="" onclick="setStatus('')">All</button>
+                    <button class="btn btn-outline btn-sm" data-s="ACTIVE" onclick="setStatus('ACTIVE')">🟢 Active</button>
+                    <button class="btn btn-outline btn-sm" data-s="CLOSED" onclick="setStatus('CLOSED')">🔴 Closed</button>
+                    <button class="btn btn-outline btn-sm" data-s="DRAFT"  onclick="setStatus('DRAFT')">📝 Draft</button>
+                </div>
+                <span id="count-lbl" style="margin-left:auto;font-size:13px;color:#64748b;"></span>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div><h3>Job Postings</h3><p id="tbl-sub">Loading…</p></div></div>
+                <div class="tbl-wrap">
+                    <table class="tbl">
+                        <thead><tr><th>Role</th><th>Company</th><th>CTC</th><th>Location</th><th>Min CGPA</th><th>Applicants</th><th>Deadline</th><th>Status</th><th>TPO Approval</th><th>Actions</th></tr></thead>
+                        <tbody id="list-body"><tr><td colspan="9" style="padding:40px;text-align:center;color:#94a3b8;">Loading…</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="../assets/js/utils.js"></script>
+<script>
+    if (!Auth.require('TPO')) throw 0;
+    setupSidebar('Placement Officer');
+
+    let all = [], curStatus = '';
+
+    async function load() {
+      try { all = await Api.get('/tpo/jobs'); filterList(); }
+      catch(e) { Toast.show('Failed to load jobs','error'); }
+    }
+
+    function setStatus(s) {
+      curStatus = s;
+      document.querySelectorAll('[data-s]').forEach(b =>
+        b.className = b.dataset.s === s ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm');
+      filterList();
+    }
+
+    function filterList() {
+      const q = document.getElementById('q').value.toLowerCase();
+      let data = curStatus ? all.filter(j => j.status === curStatus) : all;
+      if (q) data = data.filter(j => j.role?.toLowerCase().includes(q) || j.company?.name?.toLowerCase().includes(q) || j.location?.toLowerCase().includes(q));
+      document.getElementById('count-lbl').textContent = `${data.length} job${data.length!==1?'s':''}`;
+      document.getElementById('tbl-sub').textContent   = `${data.length} job postings found`;
+      render(data);
+    }
+
+    function render(list) {
+      const tbody = document.getElementById('list-body');
+      if (!list.length) { tbody.innerHTML = `<tr><td colspan="10">${UI.empty('No jobs found','💼','No job postings match this filter')}</td></tr>`; return; }
+      tbody.innerHTML = list.map(j => `
+        <tr>
+          <td>
+            <div style="font-weight:600;font-size:13px;" class="text-primary">${j.role}</div>
+            <div style="font-size:11px;" class="text-muted">${j.jobType||''}</div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:28px;height:28px;background:var(--navy);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#f59e0b;">${UI.logoLetter(j.company?.name)}</div>
+              <span style="font-size:13px;">${j.company?.name||'—'}</span>
+            </div>
+          </td>
+          <td><span class="ctc-tag" style="font-size:12px;">${j.ctc||'N/A'}</span></td>
+          <td style="font-size:13px;" class="text-muted">📍 ${j.location||'—'}</td>
+          <td style="font-weight:700;font-size:14px;color:${(j.minimumCgpa||0)>=7.5?'#dc2626':'#16a34a'};">${j.minimumCgpa||'—'}</td>
+          <td><span class="badge badge-applied">${(j.applications||[]).length}</span></td>
+          <td style="font-size:12px;" class="text-muted">${j.applicationDeadline?UI.date(j.applicationDeadline):'Open'}</td>
+          <td>${UI.badge(j.status)}</td>
+          <td>
+            ${j.tpoApproved
+              ? `<span class="badge badge-approved">✅ Approved</span>`
+              : `<span class="badge badge-pending">⏳ Pending</span>`}
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:nowrap;">
+              ${!j.tpoApproved ? `<button class="btn btn-primary btn-sm" onclick="approveJob(${j.id})">✅ Approve</button>` : ''}
+              ${j.status==='ACTIVE' && j.tpoApproved ? `<button class="btn btn-outline btn-sm" onclick="closeJob(${j.id})">🔴 Close</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="del(${j.id},'${j.role.replace(/'/g,"\\'")}')">🗑</button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    async function approveJob(id) {
+      if (!confirm('Approve this job? It will become visible to students immediately.')) return;
+      try { await Api.put(`/tpo/jobs/${id}/approve`); Toast.show('Job approved — now visible to students ✅','success'); load(); }
+      catch(e) { Toast.show(e.message,'error'); }
+    }
+
+    async function closeJob(id) {
+      if (!confirm('Close this job? Students will no longer be able to apply.')) return;
+      try { await Api.put(`/tpo/jobs/${id}/close`); Toast.show('Job closed','success'); load(); }
+      catch(e) { Toast.show(e.message,'error'); }
+    }
+
+    async function del(id, role) {
+      if (!confirm(`Delete "${role}"? All applications will be removed.`)) return;
+      try { await Api.delete(`/tpo/jobs/${id}`); Toast.show('Job deleted','success'); load(); }
+      catch(e) { Toast.show(e.message,'error'); }
+    }
+
+    load();
+</script>
+</body>
+</html>

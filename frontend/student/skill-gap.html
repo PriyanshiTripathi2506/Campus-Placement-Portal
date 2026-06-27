@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Skill Gap Analysis – AI Placement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/styles.css"/>
+    <style>
+        .gap-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--gray-50);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;}
+        .gap-row:hover{border-color:var(--amber);background:var(--white)}
+        .have-tag{background:#dcfce7;color:#166534;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+        .need-tag{background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+        .partial-tag{background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+        .job-gap-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+        .job-gap-card .job-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+        .match-bar-track{flex:1;height:10px;background:var(--gray-200);border-radius:99px;overflow:hidden}
+        .match-bar-fill{height:100%;border-radius:99px;transition:width 1s ease}
+    </style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><div class="brand-icon">🎓</div><h2>AI Placement</h2><span>Student Portal</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <div class="nav-item" data-page="dashboard.html"><div class="nav-icon">📊</div><span>Dashboard</span></div>
+            <div class="nav-item" data-page="jobs.html"><div class="nav-icon">💼</div><span>Browse Jobs</span></div>
+            <div class="nav-item" data-page="applications.html"><div class="nav-icon">📋</div><span>My Applications</span></div>
+            <div class="nav-section">AI Features</div>
+            <div class="nav-item" data-page="skill-analysis.html"><div class="nav-icon">🧠</div><span>Skill Analysis</span></div>
+            <div class="nav-item active" data-page="skill-gap.html"><div class="nav-icon">📈</div><span>Skill Gap</span></div>
+            <div class="nav-item" data-page="resume-parser.html"><div class="nav-icon">📄</div><span>Resume Parser</span></div>
+            <div class="nav-item" data-page="learning.html"><div class="nav-icon">📚</div><span>Learning Path</span></div>
+            <div class="nav-item" data-page="mock-test.html"><div class="nav-icon">📝</div><span>Mock Tests</span></div>
+            <div class="nav-section">Account</div>
+            <div class="nav-item" data-page="profile.html"><div class="nav-icon">👤</div><span>My Profile</span></div>
+            <div class="nav-item" data-page="chatbot.html"><div class="nav-icon">🤖</div><span>AI Career Guide</span></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user"><div class="s-avatar" id="s-avatar">S</div><div class="s-info"><div class="s-name" id="s-name">Student</div><div class="s-role" id="s-role">Student</div></div><button class="btn-logout">🚪 Logout</button></div>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>📈 Skill Gap Analysis</h1><p id="topbar-sub">See exactly what you need to learn</p></div>
+            <div class="topbar-right"><button class="topbar-btn" id="sidebar-toggle">☰</button></div>
+        </div>
+        <div class="page">
+
+            <!-- Job Selector -->
+            <div class="card" style="margin-bottom:24px;">
+                <div class="card-header"><div><h3>Analyze Gap for a Job</h3><p>Select a job to see your skill match vs requirements</p></div></div>
+                <div class="card-body">
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                        <select class="form-control" id="job-select" style="flex:1;max-width:400px;" onchange="analyzeJob()">
+                            <option value="">-- Select a job to analyze --</option>
+                        </select>
+                        <button class="btn btn-amber" onclick="analyzeJob()">🔍 Analyze Gap</button>
+                    </div>
+                    <div id="job-gap-result" style="margin-top:20px;"></div>
+                </div>
+            </div>
+
+            <!-- Overall Gap Summary -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+                <div class="card">
+                    <div class="card-header"><div><h3>✅ Skills You Have</h3><p>Matching skills across all jobs</p></div></div>
+                    <div class="card-body" id="have-skills"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div><h3>⚠️ Skills to Learn</h3><p>Most demanded missing skills</p></div></div>
+                    <div class="card-body" id="need-skills"></div>
+                </div>
+            </div>
+
+            <!-- Top Gaps with Learning Links -->
+            <div class="card">
+                <div class="card-header"><div><h3>🎯 Priority Skill Gaps</h3><p>Ranked by how many jobs need them</p></div><a href="learning.html" class="btn btn-amber btn-sm">Start Learning →</a></div>
+                <div class="card-body" id="priority-gaps"></div>
+            </div>
+
+        </div>
+    </main>
+</div>
+<script src="../assets/js/utils.js"></script>
+<script>
+    if (!Auth.require('STUDENT')) throw 0;
+    setupSidebar('Student');
+
+    const mySkills = (() => {
+        const s = localStorage.getItem('ps_skills');
+        return s ? JSON.parse(s).map(x=>x.name.toLowerCase()) : ['java','python','sql','dsa','git','communication'];
+    })();
+
+    const GAPS_DATA = [
+        {skill:'Spring Boot',jobs:8,url:'https://youtube.com/results?search_query=spring+boot+tutorial'},
+        {skill:'Docker',jobs:7,url:'https://youtube.com/results?search_query=docker+beginners'},
+        {skill:'Microservices',jobs:6,url:'https://youtube.com/results?search_query=microservices+tutorial'},
+        {skill:'System Design',jobs:9,url:'https://youtube.com/results?search_query=system+design+interview'},
+        {skill:'REST APIs',jobs:10,url:'https://youtube.com/results?search_query=rest+api+tutorial'},
+        {skill:'AWS',jobs:5,url:'https://youtube.com/results?search_query=aws+cloud+basics'},
+        {skill:'Machine Learning',jobs:4,url:'https://youtube.com/results?search_query=machine+learning+beginners'},
+        {skill:'React',jobs:6,url:'https://youtube.com/results?search_query=react+tutorial'},
+    ];
+
+    let allJobs = [];
+
+    async function init() {
+        try {
+            allJobs = await Api.get('/student/jobs');
+            const sel = document.getElementById('job-select');
+            allJobs.forEach(j => {
+                const opt = document.createElement('option');
+                opt.value = j.id;
+                opt.textContent = `${j.role} — ${j.company?.name||'Company'}`;
+                sel.appendChild(opt);
+            });
+        } catch(e) {}
+        renderHaveNeed();
+        renderPriorityGaps();
+    }
+
+    function analyzeJob() {
+        const id = document.getElementById('job-select').value;
+        if (!id) return;
+        const job = allJobs.find(j=>String(j.id)===id);
+        if (!job) return;
+        const reqSkills = (job.requiredSkills||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+        if (!reqSkills.length) { document.getElementById('job-gap-result').innerHTML='<p style="color:var(--text-muted);">No specific skills listed for this job.</p>'; return; }
+        const have = reqSkills.filter(s=>mySkills.includes(s));
+        const missing = reqSkills.filter(s=>!mySkills.includes(s));
+        const pct = Math.round((have.length/reqSkills.length)*100);
+        const barColor = pct>=75?'#22c55e':pct>=50?'#f59e0b':'#ef4444';
+        document.getElementById('job-gap-result').innerHTML = `
+            <div class="job-gap-card">
+                <div class="job-header">
+                    <div class="co-logo" style="width:44px;height:44px;">${UI.logoLetter(job.company?.name)}</div>
+                    <div style="flex:1;"><div style="font-weight:700;font-size:16px;">${job.role}</div><div style="color:var(--text-muted);font-size:13px;">${job.company?.name||''}</div></div>
+                    <div style="text-align:right;"><div style="font-size:28px;font-weight:800;color:${barColor};font-family:'Sora',sans-serif;">${pct}%</div><div style="font-size:11px;color:var(--text-muted);">match score</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                    <span style="font-size:13px;font-weight:600;color:var(--navy);">Overall Match</span>
+                    <div class="match-bar-track"><div class="match-bar-fill" style="width:${pct}%;background:${barColor};"></div></div>
+                    <span style="font-size:13px;font-weight:600;">${pct}%</span>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                    <div>
+                        <div style="font-size:12px;font-weight:700;color:#166534;margin-bottom:8px;">✅ You have (${have.length})</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;">${have.length?have.map(s=>`<span class="have-tag">${s}</span>`).join(''):'<span style="color:var(--text-muted);font-size:12px;">None matched</span>'}</div>
+                    </div>
+                    <div>
+                        <div style="font-size:12px;font-weight:700;color:#991b1b;margin-bottom:8px;">❌ You need to learn (${missing.length})</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;">${missing.length?missing.map(s=>`<span class="need-tag">${s}</span>`).join(''):'<span style="color:#166534;font-size:12px;font-weight:600;">🎉 You have all skills!</span>'}</div>
+                    </div>
+                </div>
+                ${missing.length?`<div style="margin-top:16px;padding:12px;background:#fef3c7;border-radius:8px;font-size:13px;color:#92400e;">
+                    <strong>🤖 AI Suggestion:</strong> Learn <strong>${missing.slice(0,2).join(' and ')}</strong> to increase your match to ~${Math.min(100,pct+30)}%.
+                    <a href="learning.html" style="color:#1d4ed8;font-weight:600;">Start learning →</a>
+                </div>`:'<div style="margin-top:16px;padding:12px;background:#dcfce7;border-radius:8px;font-size:13px;color:#166534;"><strong>🎉 Great match!</strong> You have all required skills. <a href="jobs.html" style="color:#166534;font-weight:600;">Apply now →</a></div>'}
+            </div>`;
+    }
+
+    function renderHaveNeed() {
+        document.getElementById('have-skills').innerHTML = mySkills.map(s=>
+            `<div class="gap-row"><span style="font-weight:600;flex:1;">${s}</span><span class="have-tag">Have ✓</span></div>`
+        ).join('');
+        const need = GAPS_DATA.filter(g=>!mySkills.includes(g.skill.toLowerCase())).slice(0,6);
+        document.getElementById('need-skills').innerHTML = need.map(g=>
+            `<div class="gap-row"><span style="font-weight:600;flex:1;">${g.skill}</span><span style="font-size:11px;color:var(--text-muted);">${g.jobs} jobs need it</span><span class="need-tag">Missing</span></div>`
+        ).join('');
+    }
+
+    function renderPriorityGaps() {
+        const sorted = [...GAPS_DATA].sort((a,b)=>b.jobs-a.jobs);
+        document.getElementById('priority-gaps').innerHTML = sorted.map((g,i) => `
+            <div class="gap-row">
+                <div style="width:24px;height:24px;background:${i<3?'#f59e0b':'var(--gray-200)'};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${i<3?'#fff':'var(--text-muted)'};flex-shrink:0;">${i+1}</div>
+                <div style="flex:1;">
+                    <div style="font-weight:700;font-size:14px;color:var(--navy);">${g.skill}</div>
+                    <div style="font-size:12px;color:var(--text-muted);">Required in ${g.jobs} active job${g.jobs>1?'s':''}</div>
+                </div>
+                <div style="width:120px;">
+                    <div style="height:6px;background:var(--gray-200);border-radius:99px;overflow:hidden;">
+                        <div style="width:${Math.round(g.jobs/10*100)}%;height:100%;background:linear-gradient(90deg,var(--amber),var(--amber-dark));border-radius:99px;"></div>
+                    </div>
+                </div>
+                ${mySkills.includes(g.skill.toLowerCase())?'<span class="have-tag">Have ✓</span>':'<span class="need-tag">Missing</span>'}
+                <a href="${g.url}" target="_blank" class="btn btn-outline btn-sm">📚 Learn</a>
+            </div>`).join('');
+    }
+
+    init();
+</script>
+</body>
+</html>

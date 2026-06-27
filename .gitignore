@@ -1,0 +1,47 @@
+# ============================================================
+# Campus Placement Management System — .gitignore
+# ============================================================
+
+# ── SECRETS — NEVER COMMIT THESE ──────────────────────────
+backend/.env
+.env
+*.env
+backend/src/main/resources/application-local.properties
+backend/src/main/resources/application-prod.properties
+backend/src/main/resources/application-dev.properties
+
+# ── Frontend local dev config (has localhost override) ────
+frontend/config.js
+
+# ── Maven ─────────────────────────────────────────────────
+backend/target/
+backend/*.jar
+backend/*.war
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+
+# ── IDE ───────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ── Logs ──────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Uploads (runtime-generated) ───────────────────────────
+backend/uploads/
+uploads/
+
+# ── Node ──────────────────────────────────────────────────
+node_modules/
+package-lock.json
+
+# ── Build output ──────────────────────────────────────────
+/target/

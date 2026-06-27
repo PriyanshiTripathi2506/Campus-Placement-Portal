@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>My Profile – CPMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/styles.css"/>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><div class="brand-icon">🎓</div><h2>Campus Placement</h2><span>Student Portal</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <div class="nav-item" data-page="dashboard.html"><div class="nav-icon">📊</div><span>Dashboard</span></div>
+            <div class="nav-item" data-page="jobs.html"><div class="nav-icon">💼</div><span>Browse Jobs</span></div>
+            <div class="nav-item" data-page="applications.html"><div class="nav-icon">📋</div><span>My Applications</span></div>
+            <div class="nav-section">AI Features</div>
+            <div class="nav-item" data-page="skill-analysis.html"><div class="nav-icon">🧠</div><span>Skill Analysis</span></div>
+            <div class="nav-item" data-page="skill-gap.html"><div class="nav-icon">📈</div><span>Skill Gap</span></div>
+            <div class="nav-item" data-page="resume-parser.html"><div class="nav-icon">📄</div><span>Resume Parser</span></div>
+            <div class="nav-item" data-page="learning.html"><div class="nav-icon">📚</div><span>Learning Path</span></div>
+            <div class="nav-item" data-page="mock-test.html"><div class="nav-icon">📝</div><span>Mock Tests</span></div>
+            <div class="nav-section">Account</div>
+            <div class="nav-item active" data-page="profile.html"><div class="nav-icon">👤</div><span>My Profile</span></div>
+            <div class="nav-item" data-page="chatbot.html"><div class="nav-icon">🤖</div><span>AI Assistant</span></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="s-avatar" id="s-avatar">S</div>
+                <div class="s-info"><div class="s-name" id="s-name">Student</div><div class="s-role" id="s-role">Student</div></div>
+                <button class="btn-logout" title="Logout">🚪 Logout</button>
+            </div>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>My Profile</h1><p id="topbar-sub">Keep your profile updated for better matches</p></div>
+            <div class="topbar-right"><button class="topbar-btn" id="sidebar-toggle">☰</button></div>
+        </div>
+        <div class="page">
+            <div style="display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start;" class="profile-grid">
+
+                <!-- Left -->
+                <div>
+                    <div class="card" style="text-align:center;padding:28px 20px;">
+                        <div style="position:relative;display:inline-block;margin-bottom:14px;">
+                            <div id="p-avatar" style="width:96px;height:96px;background:linear-gradient(135deg,#0d1b2a,#f59e0b);
+                               border-radius:50%;display:flex;align-items:center;justify-content:center;
+                               font-size:34px;font-weight:800;color:#fff;overflow:hidden;">S</div>
+                            <label for="photo-input" style="position:absolute;bottom:0;right:0;width:30px;height:30px;
+                               background:#0d1b2a;border-radius:50%;display:flex;align-items:center;justify-content:center;
+                               cursor:pointer;font-size:14px;border:2px solid #fff;transition:all .2s;"
+                                   title="Change profile photo" onmouseover="this.style.background='#f59e0b'"
+                                   onmouseout="this.style.background='#0d1b2a'">📷
+                                <input type="file" id="photo-input" accept="image/*" style="display:none;"/>
+                            </label>
+                        </div>
+                        <h3 id="p-name" style="font-size:18px;margin-bottom:4px;">Loading…</h3>
+                        <p id="p-email" style="font-size:13px;color:#94a3b8;margin-bottom:14px;"></p>
+                        <div id="p-status" style="margin-bottom:18px;"></div>
+                        <div style="background:#f8fafc;border-radius:10px;padding:14px;text-align:left;font-size:13px;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:9px;">
+                                <span style="color:#64748b;">Degree</span><strong id="d-degree">—</strong></div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:9px;">
+                                <span style="color:#64748b;">Course</span><strong id="d-branch">—</strong></div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:9px;">
+                                <span style="color:#64748b;">CGPA</span><strong id="d-cgpa" style="color:#f59e0b;">—</strong></div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:9px;">
+                                <span style="color:#64748b;">Grad Year</span><strong id="d-year">—</strong></div>
+                            <div style="display:flex;justify-content:space-between;">
+                                <span style="color:#64748b;">Phone</span><strong id="d-phone">—</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Resume -->
+                    <div class="card" style="margin-top:18px;padding:22px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                            <h4 style="font-size:15px;">📄 Resume</h4>
+                            <span id="resume-status" style="font-size:12px;color:#94a3b8;">No resume uploaded</span>
+                        </div>
+
+                        <!-- Upload / Drop zone -->
+                        <div id="drop-zone"
+                             style="padding:24px 14px;border:2px dashed #e2e8f0;border-radius:10px;text-align:center;cursor:pointer;transition:all .2s;"
+                             onclick="document.getElementById('resume-file').click()"
+                             ondragover="event.preventDefault();this.style.borderColor='#0d1b2a';this.style.background='#f8fafc';"
+                             ondragleave="this.style.borderColor='#e2e8f0';this.style.background='';"
+                             ondrop="handleResumeDrop(event)">
+                            <span style="font-size:26px;display:block;margin-bottom:6px;">📁</span>
+                            <span style="font-size:13px;color:#64748b;display:block;">Click or drag &amp; drop PDF here</span>
+                            <span style="font-size:11px;color:#94a3b8;">Max 5MB &bull; PDF only</span>
+                            <input type="file" accept=".pdf" id="resume-file" style="display:none;" onchange="uploadResume(this.files[0])"/>
+                        </div>
+
+                        <!-- Progress bar -->
+                        <div id="upload-progress" style="margin-top:10px;display:none;">
+                            <div class="progress-track"><div class="progress-fill" id="progress-bar" style="width:0%"></div></div>
+                            <p id="upload-label" style="font-size:12px;color:#94a3b8;margin-top:5px;">Uploading…</p>
+                        </div>
+
+                        <!-- Preview (shown after upload) -->
+                        <div id="resume-preview-wrap" style="display:none;margin-top:14px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <span style="font-size:13px;font-weight:600;color:#22c55e;">✅ Resume uploaded</span>
+                                <div style="display:flex;gap:8px;">
+                                    <a id="resume-view-link" href="#" target="_blank"
+                                       style="font-size:12px;font-weight:600;color:#0d1b2a;padding:5px 12px;border:1.5px solid #0d1b2a;border-radius:7px;text-decoration:none;">
+                                        🔗 Open PDF
+                                    </a>
+                                    <button onclick="document.getElementById('resume-file').click()"
+                                            style="font-size:12px;font-weight:600;color:#f59e0b;padding:5px 12px;border:1.5px solid #f59e0b;border-radius:7px;background:none;cursor:pointer;">
+                                        🔄 Replace
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- Parse Resume Button -->
+                            <button id="parse-resume-btn" onclick="parseResumeAndShow()"
+                                    style="width:100%;margin:10px 0 0 0;padding:9px;background:linear-gradient(135deg,#0d1b2a,#1e3a5f);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:opacity .2s;">
+                                🔍 Parse Resume &amp; Auto-Fill Skills
+                            </button>
+                            <div id="parse-result" style="display:none;margin-top:10px;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:13px;"></div>
+                            <iframe id="resume-iframe"
+                                    style="width:100%;height:340px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;"
+                                    title="Resume Preview">
+                            </iframe>
+                            <p style="font-size:11px;color:#94a3b8;margin-top:6px;text-align:center;">
+                                If preview doesn't load, use <strong>Open PDF</strong> above.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Edit Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <div><h3>Edit Profile</h3><p>Update your academic and personal details</p></div>
+                        <span id="saved-ind" style="font-size:12px;color:#22c55e;display:none;">✅ Saved!</span>
+                    </div>
+                    <div class="card-body">
+                        <form id="profile-form">
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">Full Name</label>
+                                    <input class="form-control" id="f-name" placeholder="Your full name"/></div>
+                                <div class="form-group"><label class="form-label">Phone Number</label>
+                                    <input class="form-control" id="f-phone" type="tel" placeholder="9876543210"/></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">Branch / Department</label>
+                                    <select class="form-control" id="f-branch">
+                                        <option value="">Select Branch</option>
+                                        <option>CSE</option><option>ECE</option><option>IT</option>
+                                        <option>ME</option><option>CE</option><option>EEE</option>
+                                    </select></div>
+                                <div class="form-group"><label class="form-label">CGPA (out of 10)</label>
+                                    <input class="form-control" id="f-cgpa" type="number" placeholder="8.50" min="0" max="10" step="0.01"/></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">Graduation Year</label>
+                                    <input class="form-control" id="f-year" type="number" placeholder="2025" min="2020" max="2030"/></div>
+                                <div class="form-group"><label class="form-label">LinkedIn URL</label>
+                                    <input class="form-control" id="f-linkedin" type="url" placeholder="https://linkedin.com/in/you"/></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Skills <span style="color:#94a3b8;font-weight:400;">(comma-separated)</span></label>
+                                <input class="form-control" id="f-skills" placeholder="Java, Python, SQL, React, Machine Learning" oninput="renderSkills()"/>
+                                <p class="form-hint">Add skills relevant to your target roles</p>
+                            </div>
+                            <div id="skills-tags" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:-6px;margin-bottom:16px;"></div>
+                            <div style="display:flex;gap:12px;">
+                                <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                                <button type="button" class="btn btn-outline" onclick="loadProfile()">↩ Reset</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ═══════════════ SKILL GAP ANALYZER ═══════════════ -->
+            <div id="skill-gap-section" style="margin-top:28px;">
+                <div class="card">
+                    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+                        <div>
+                            <h3 style="margin:0;">🎯 Skill Gap Analyzer</h3>
+                            <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Compare your skills against job requirements and get personalized learning recommendations</p>
+                        </div>
+                        <button onclick="loadSkillGap()" id="gap-refresh-btn"
+                                style="padding:9px 20px;background:#0d1b2a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">
+                            🔄 Analyze
+                        </button>
+                    </div>
+                    <div class="card-body" id="skill-gap-body">
+                        <div style="text-align:center;padding:40px 20px;color:#94a3b8;">
+                            <div style="font-size:48px;margin-bottom:12px;">🎯</div>
+                            <p style="font-size:14px;">Click <strong>Analyze</strong> to see your skill gap across all active jobs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="../assets/js/utils.js"></script>
+<script>
+    const API_BASE = (window.location.port === '8080' || window.location.port === '' ? window.location.origin : 'http://localhost:8080');  // base URL for file serving
+    if (!Auth.require('STUDENT')) throw 0;
+    setupSidebar('Student');
+
+    // Wire photo upload
+    PhotoUpload.setup({
+      inputId: 'photo-input',
+      avatarId: 'p-avatar',
+      endpoint: '/student/photo',
+      onSuccess: () => loadProfile()
+    });
+
+
+    // ===== COLLEGE COURSES CASCADING =====
+    const PROFILE_COURSES = {
+        "Under Graduate": [
+            "B.Tech (Bachelor Of Technology)",
+            "B.Tech CSE (Computer Science & Engineering)",
+            "B.Tech CST (Computer Science Technology)",
+            "B.Tech CSE - AI/ML (Artificial Intelligence And Machine Learning)",
+            "B.Tech CSE - DS (Data Science)",
+            "B. Tech ETCE (Electronics & Telecommunication Engineering)",
+            "B.Tech (LEET)",
+            "BBA (Bachelor Of Business Administration)",
+            "BCA (Bachelor Of Computer Applications)",
+            "B.Arch (Bachelor Of Architecture)",
+            "B.Pharma (Bachelor Of Pharmacy)"
+        ],
+        "Post Graduate": [
+            "M.Tech (Master Of Technology)",
+            "MCA (Master Of Computer Application)",
+            "MBA (Master Of Business Administration)"
+        ],
+        "Diploma": [
+            "D.Pharma (Diploma In Pharmacy)"
+        ]
+    };
+    function updateProfileCourses() {
+        const dt = document.getElementById('f-degree').value;
+        const sel = document.getElementById('f-branch');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Select Course</option>';
+        (PROFILE_COURSES[dt] || []).forEach(c => {
+            const o = document.createElement('option');
+            o.value = c; o.textContent = c;
+            sel.appendChild(o);
+        });
+        if (prev) sel.value = prev;
+    }
+
+    async function loadProfile() {
+      try {
+        const p = await Api.get('/student/profile');
+        PhotoUpload.renderAvatar(document.getElementById('p-avatar'), p.name, p.photoUrl||null);
+        PhotoUpload.renderAvatar(document.getElementById('s-avatar'), p.name, p.photoUrl||null);
+        document.getElementById('p-name').textContent    = p.name||'Student';
+        document.getElementById('p-email').textContent   = p.email||'';
+        document.getElementById('p-status').innerHTML    = UI.badge(p.approvalStatus);
+        document.getElementById('d-branch').textContent  = p.branch||'—';
+        document.getElementById('d-cgpa').textContent    = p.cgpa?`${p.cgpa} / 10`:'—';
+        document.getElementById('d-year').textContent    = p.graduationYear||'—';
+        document.getElementById('d-phone').textContent   = p.phone||'—';
+        document.getElementById('f-name').value          = p.name||'';
+        document.getElementById('f-phone').value         = p.phone||'';
+        document.getElementById('f-branch').value        = p.branch||'';
+        document.getElementById('f-cgpa').value          = p.cgpa||'';
+        document.getElementById('f-year').value          = p.graduationYear||'';
+        document.getElementById('f-linkedin').value      = p.linkedinUrl||'';
+        document.getElementById('f-skills').value        = p.skills||'';
+        if (p.resumeUrl) {
+          const fullUrl = p.resumeUrl.startsWith('http') ? p.resumeUrl : API_BASE + p.resumeUrl;
+          document.getElementById('resume-status').innerHTML =
+            `<span style="color:#22c55e;">✅ Uploaded</span> — <a href="${fullUrl}" target="_blank" style="color:#0d1b2a;font-weight:600;font-size:12px;">View Resume →</a>`;
+          showResumePreview(fullUrl);
+        }
+        renderSkills();
+      } catch(e) { Toast.show('Failed to load profile', 'error'); }
+    }
+
+    function renderSkills() {
+      const s = document.getElementById('f-skills').value.split(',').map(x=>x.trim()).filter(Boolean);
+      document.getElementById('skills-tags').innerHTML = s.map(t=>`<span class="skill-tag" style="padding:5px 12px;border-radius:20px;">${t}</span>`).join('');
+    }
+
+    document.getElementById('profile-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      btn.disabled=true; btn.textContent='Saving…';
+      try {
+        // Build payload — only include non-null/non-empty values to avoid overwriting with nulls
+        const cgpaVal = parseFloat(document.getElementById('f-cgpa').value);
+        const yearVal = parseInt(document.getElementById('f-year').value);
+        const payload = {
+          name:           document.getElementById('f-name').value.trim()     || undefined,
+          phone:          document.getElementById('f-phone').value.trim()    || undefined,
+          branch:         document.getElementById('f-branch').value.trim()   || undefined,
+          cgpa:           isNaN(cgpaVal)  ? undefined : cgpaVal,
+          graduationYear: isNaN(yearVal)  ? undefined : yearVal,
+          linkedinUrl:    document.getElementById('f-linkedin').value.trim() || undefined,
+          skills:         document.getElementById('f-skills').value.trim()
+        };
+        // Remove undefined keys so backend doesn't see them
+        Object.keys(payload).forEach(k => payload[k] === undefined && delete payload[k]);
+        await Api.put('/student/profile', payload);
+        Toast.show('Profile updated! ✅', 'success');
+        const ind = document.getElementById('saved-ind');
+        ind.style.display='inline'; setTimeout(()=>ind.style.display='none',3000);
+        loadProfile();
+      } catch(e) { Toast.show('Save failed: '+e.message,'error'); }
+      finally { btn.disabled=false; btn.textContent='💾 Save Changes'; }
+    });
+
+    // ── Resume helpers ────────────────────────────────────────
+    function handleResumeDrop(e) {
+      e.preventDefault();
+      const dz = document.getElementById('drop-zone');
+      dz.style.borderColor = '#e2e8f0';
+      dz.style.background  = '';
+      const file = e.dataTransfer?.files[0];
+      if (file) uploadResume(file);
+    }
+
+    function showResumePreview(url) {
+      document.getElementById('resume-preview-wrap').style.display = 'block';
+      document.getElementById('drop-zone').style.display            = 'none';
+      document.getElementById('resume-status').textContent          = '✅ Uploaded';
+      document.getElementById('resume-status').style.color          = '#22c55e';
+      document.getElementById('resume-view-link').href              = url;
+
+      // Use Google Docs viewer to avoid X-Frame-Options / CSP "refused to connect" errors.
+      // Blob URLs (freshly uploaded files) can be embedded directly; server URLs cannot.
+      const iframeSrc = url.startsWith('blob:')
+        ? url
+        : `https://docs.google.com/gview?url=${encodeURIComponent(url)}&embedded=true`;
+      document.getElementById('resume-iframe').src = iframeSrc;
+    }
+
+    async function uploadResume(file) {
+      if (!file) return;
+
+      // Validate
+      if (file.type !== 'application/pdf') {
+        Toast.show('Only PDF files are accepted ❌', 'error'); return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        Toast.show('File must be under 5MB ❌', 'error'); return;
+      }
+
+      // Show progress
+      const prog  = document.getElementById('upload-progress');
+      const bar   = document.getElementById('progress-bar');
+      const label = document.getElementById('upload-label');
+      prog.style.display = 'block';
+      bar.style.width    = '0%';
+      label.textContent  = 'Uploading…';
+      let pct = 0;
+      const t = setInterval(() => { pct = Math.min(pct + 15, 85); bar.style.width = pct + '%'; }, 200);
+
+      try {
+        const fd = new FormData();
+        fd.append('file', file);   // BUG FIX: backend expects @RequestParam("file")
+
+        const res = await Api.upload('/student/resume', fd);
+
+        clearInterval(t);
+        bar.style.width   = '100%';
+        label.textContent = 'Upload complete!';
+        setTimeout(() => prog.style.display = 'none', 800);
+
+        Toast.show('Resume uploaded! 📄', 'success');
+
+        // Reset file input so same file can be re-uploaded
+        document.getElementById('resume-file').value = '';
+
+        // Use a local blob URL for instant preview — avoids X-Frame-Options entirely
+        const blobUrl = URL.createObjectURL(file);
+        showResumePreview(blobUrl);
+
+        // Also update the "View Resume" link with the real server URL
+        if (res && res.resumeUrl) {
+          const serverUrl = res.resumeUrl.startsWith('http') ? res.resumeUrl : API_BASE + res.resumeUrl;
+          document.getElementById('resume-view-link').href = serverUrl;
+        }
+
+      } catch (e) {
+        clearInterval(t);
+        prog.style.display = 'none';
+        Toast.show('Upload failed: ' + e.message + ' ❌', 'error');
+      }
+    }
+    loadProfile();
+    loadSkillGap();
+
+    // ══════════════════════════════════════════════════════
+    //  RESUME PARSER — Upload + extract skills/CGPA/name
+    // ══════════════════════════════════════════════════════
+    async function parseResumeAndShow() {
+      const btn  = document.getElementById('parse-resume-btn');
+      const res  = document.getElementById('parse-result');
+      const iframeEl = document.getElementById('resume-iframe');
+
+      // We need the current resume file — ask user to pick again
+      const fileInput = document.createElement('input');
+      fileInput.type   = 'file';
+      fileInput.accept = '.pdf';
+      fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.type !== 'application/pdf') { Toast.show('Only PDF allowed ❌','error'); return; }
+        if (file.size > 5*1024*1024)          { Toast.show('Max 5MB ❌','error'); return; }
+
+        btn.disabled    = true;
+        btn.textContent = '⏳ Parsing…';
+        res.style.display = 'none';
+
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          const data = await Api.upload('/student/resume/parse', fd);
+
+          // Show parsed results
+          let html = '<strong style="font-size:14px;color:#166534;">✅ Resume Parsed!</strong><br/><br/>';
+          if (data.name)           html += `<b>👤 Name:</b> ${data.name}<br/>`;
+          if (data.email)          html += `<b>📧 Email:</b> ${data.email}<br/>`;
+          if (data.phone)          html += `<b>📞 Phone:</b> ${data.phone}<br/>`;
+          if (data.cgpa)           html += `<b>📊 CGPA:</b> ${data.cgpa}${data.cgpaAutoApplied ? ' <span style="color:#0d9488;font-size:11px;">(auto-filled)</span>' : ''}<br/>`;
+          if (data.graduationYear) html += `<b>🎓 Grad Year:</b> ${data.graduationYear}<br/>`;
+          if (data.linkedinUrl)    html += `<b>🔗 LinkedIn:</b> <a href="${data.linkedinUrl}" target="_blank" style="color:#0d1b2a;">View Profile</a><br/>`;
+
+          if (data.skills && data.skills.length > 0) {
+            html += `<br/><b>💡 Skills Detected (${data.skills.length}):</b><br/>`;
+            html += '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">';
+            data.skills.forEach(s => {
+              html += `<span style="padding:3px 10px;background:#dcfce7;color:#166534;border-radius:20px;font-size:12px;font-weight:600;">${s}</span>`;
+            });
+            html += '</div>';
+            if (data.skillsAutoApplied) {
+              html += '<p style="margin-top:8px;color:#0d9488;font-size:12px;">✅ Skills auto-saved to your profile</p>';
+            }
+          }
+
+          res.innerHTML     = html;
+          res.style.display = 'block';
+
+          Toast.show('Resume parsed & skills applied! 🎉','success');
+          loadProfile();              // refresh profile fields
+          setTimeout(loadSkillGap, 1200); // refresh gap after profile reloads
+        } catch(e) {
+          Toast.show('Parse failed: ' + e.message + ' ❌','error');
+        } finally {
+          btn.disabled    = false;
+          btn.innerHTML   = '🔍 Parse Resume &amp; Auto-Fill Skills';
+        }
+      };
+      fileInput.click();
+    }
+
+    // ══════════════════════════════════════════════════════
+    //  SKILL GAP ANALYZER
+    // ══════════════════════════════════════════════════════
+    async function loadSkillGap() {
+      const body = document.getElementById('skill-gap-body');
+      const btn  = document.getElementById('gap-refresh-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Analyzing…';
+      body.innerHTML = '<div style="text-align:center;padding:30px;color:#94a3b8;"><div style="font-size:36px;">⏳</div><p>Analyzing your skills against all active jobs…</p></div>';
+
+      try {
+        const data = await Api.get('/student/skill-gap');
+        renderSkillGap(data);
+      } catch(e) {
+        body.innerHTML = `<div style="text-align:center;padding:30px;color:#ef4444;"><p>⚠️ ${e.message}</p><p style="font-size:12px;color:#94a3b8;">Make sure your skills are set in your profile</p></div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 Analyze';
+      }
+    }
+
+    function renderSkillGap(data) {
+      const body = document.getElementById('skill-gap-body');
+
+      const strengthColor = data.skillStrengthPct >= 70 ? '#22c55e' : data.skillStrengthPct >= 40 ? '#f59e0b' : '#ef4444';
+
+      let html = `
+        <!-- Summary Row -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:24px;">
+          <div style="background:#f8fafc;border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:24px;font-weight:800;color:#0d1b2a;">${data.totalSkills}</div>
+            <div style="font-size:12px;color:#64748b;">Your Skills</div>
+          </div>
+          <div style="background:#f8fafc;border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:24px;font-weight:800;color:${strengthColor};">${data.skillStrengthPct}%</div>
+            <div style="font-size:12px;color:#64748b;">Skill Strength</div>
+          </div>
+          <div style="background:#f8fafc;border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:24px;font-weight:800;color:#6366f1;">${data.allJobsAnalyzed}</div>
+            <div style="font-size:12px;color:#64748b;">Jobs Analyzed</div>
+          </div>
+          <div style="background:#f8fafc;border-radius:10px;padding:14px;text-align:center;">
+            <div style="font-size:24px;font-weight:800;color:#f59e0b;">${data.recommendations ? data.recommendations.length : 0}</div>
+            <div style="font-size:12px;color:#64748b;">Recommendations</div>
+          </div>
+        </div>
+
+        <!-- Skill Strength Bar -->
+        <div style="margin-bottom:22px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:13px;font-weight:600;">Overall Skill Strength</span>
+            <span style="font-size:13px;color:${strengthColor};font-weight:700;">${data.skillStrengthPct}%</span>
+          </div>
+          <div style="background:#e2e8f0;border-radius:8px;height:10px;overflow:hidden;">
+            <div style="height:100%;width:${data.skillStrengthPct}%;background:linear-gradient(90deg,${strengthColor},${strengthColor}cc);border-radius:8px;transition:width 1s ease;"></div>
+          </div>
+        </div>
+
+        <!-- Your Current Skills -->
+        <div style="margin-bottom:22px;">
+          <h4 style="font-size:14px;margin-bottom:10px;">✅ Your Current Skills</h4>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            ${(data.currentSkills||[]).map(s=>`<span style="padding:4px 12px;background:#dcfce7;color:#166534;border-radius:20px;font-size:12px;font-weight:600;">${s}</span>`).join('') || '<span style="color:#94a3b8;font-size:13px;">No skills added yet — update your profile</span>'}
+          </div>
+        </div>
+      `;
+
+      // Top Job Matches
+      if (data.topJobMatches && data.topJobMatches.length > 0) {
+        html += `<div style="margin-bottom:24px;"><h4 style="font-size:14px;margin-bottom:12px;">🏆 Top Job Matches</h4>`;
+        html += `<div style="display:flex;flex-direction:column;gap:10px;">`;
+        data.topJobMatches.forEach((job, idx) => {
+          const pct   = job.matchScore;
+          const color = pct >= 80 ? '#22c55e' : pct >= 60 ? '#f59e0b' : pct >= 40 ? '#fb923c' : '#ef4444';
+          const grade = job.matchGrade;
+          html += `
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <strong style="font-size:14px;">${job.jobRole}</strong>
+                  <span style="color:#64748b;font-size:12px;margin-left:8px;">${job.company || ''}</span>
+                  ${job.ctc ? `<span style="color:#0d9488;font-size:11px;margin-left:8px;font-weight:600;">${job.ctc}</span>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="background:${color}1a;color:${color};font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;">${pct}% — Grade ${grade}</span>
+                  <button onclick="showJobGapDetails(${job.jobId})" style="font-size:11px;font-weight:600;color:#0d1b2a;padding:4px 10px;border:1.5px solid #0d1b2a;border-radius:6px;background:none;cursor:pointer;">Details</button>
+                </div>
+              </div>
+              <!-- Match bar -->
+              <div style="background:#e2e8f0;border-radius:6px;height:6px;overflow:hidden;margin-bottom:8px;">
+                <div style="height:100%;width:${pct}%;background:${color};border-radius:6px;transition:width 1.2s ease;"></div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${(job.matchedSkills||[]).slice(0,5).map(s=>`<span style="padding:2px 8px;background:#dcfce7;color:#166534;border-radius:12px;font-size:11px;">${s}</span>`).join('')}
+                ${(job.missingSkills||[]).slice(0,3).map(m=>`<span style="padding:2px 8px;background:#fee2e2;color:#dc2626;border-radius:12px;font-size:11px;">-${m.skill}</span>`).join('')}
+              </div>
+              <p style="font-size:12px;color:#64748b;margin-top:8px;">${job.summary||job.readinessLevel||''}</p>
+            </div>`;
+        });
+        html += `</div></div>`;
+      }
+
+      // Recommendations
+      if (data.recommendations && data.recommendations.length > 0) {
+        html += `<div><h4 style="font-size:14px;margin-bottom:12px;">📚 Top Skills to Learn</h4>`;
+        html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">`;
+        data.recommendations.forEach(r => {
+          const pColor = r.priority === 'HIGH' ? '#ef4444' : r.priority === 'MEDIUM' ? '#f59e0b' : '#22c55e';
+          html += `
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <strong style="font-size:13px;">${r.skill}</strong>
+                <span style="background:${pColor}1a;color:${pColor};font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;">${r.priority}</span>
+              </div>
+              <span style="font-size:11px;color:#64748b;">Needed in ${r.demandedBy}</span>
+              <a href="${r.learnUrl}" target="_blank"
+                style="font-size:12px;font-weight:600;color:#0d1b2a;padding:5px 10px;border:1.5px solid #0d1b2a;border-radius:7px;text-decoration:none;text-align:center;margin-top:4px;">
+                📖 Start Learning →
+              </a>
+            </div>`;
+        });
+        html += `</div></div>`;
+      }
+
+      if (!data.topJobMatches || data.topJobMatches.length === 0) {
+        html += `<div style="text-align:center;padding:20px;color:#94a3b8;"><p>No active jobs with required skills found. Check back later.</p></div>`;
+      }
+
+      body.innerHTML = html;
+    }
+
+    // Modal: detailed job gap
+    async function showJobGapDetails(jobId) {
+      try {
+        const data = await Api.get('/student/skill-gap/job/' + jobId);
+        const pct   = data.matchScore;
+        const color = pct >= 80 ? '#22c55e' : pct >= 60 ? '#f59e0b' : pct >= 40 ? '#fb923c' : '#ef4444';
+
+        // Create overlay
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;background:#0009;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+        overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+
+        let html = `
+          <div style="background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:28px;position:relative;">
+            <button onclick="this.closest('.overlay-box').remove()" style="position:absolute;top:14px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:#64748b;" onclick="document.querySelector('[data-overlay]').remove()">✕</button>
+            <h3 style="margin:0 0 4px;">🎯 ${data.jobRole}</h3>
+            <p style="font-size:13px;color:#64748b;margin:0 0 16px;">${data.readinessLevel}</p>
+
+            <!-- Score -->
+            <div style="background:#f8fafc;border-radius:10px;padding:14px;margin-bottom:18px;display:flex;align-items:center;gap:16px;">
+              <div style="font-size:40px;font-weight:800;color:${color};">${pct}%</div>
+              <div>
+                <div style="font-weight:700;color:${color};">Grade ${data.matchGrade}</div>
+                <div style="font-size:12px;color:#64748b;">${data.matchedCount} / ${data.totalRequired} required skills matched</div>
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div style="background:#e2e8f0;border-radius:8px;height:8px;overflow:hidden;margin-bottom:18px;">
+              <div style="height:100%;width:${pct}%;background:${color};border-radius:8px;"></div>
+            </div>
+
+            <!-- Summary -->
+            <p style="font-size:13px;color:#374151;margin-bottom:18px;line-height:1.6;">${data.summary}</p>
+
+            <!-- Matched -->
+            ${data.matchedSkills && data.matchedSkills.length > 0 ? `
+            <h4 style="font-size:13px;margin-bottom:8px;">✅ Matched Skills</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;">
+              ${data.matchedSkills.map(s=>`<span style="padding:4px 12px;background:#dcfce7;color:#166534;border-radius:20px;font-size:12px;font-weight:600;">${s}</span>`).join('')}
+            </div>` : ''}
+
+            <!-- Missing -->
+            ${data.missingSkills && data.missingSkills.length > 0 ? `
+            <h4 style="font-size:13px;margin-bottom:8px;">❌ Missing Skills</h4>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${data.missingSkills.map(m => {
+                const pc = m.priority === 'HIGH' ? '#ef4444' : m.priority === 'MEDIUM' ? '#f59e0b' : '#22c55e';
+                return `<div style="display:flex;align-items:center;justify-content:space-between;background:#fef2f2;border-radius:8px;padding:10px 12px;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="background:${pc}1a;color:${pc};font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;">${m.priority}</span>
+                    <span style="font-size:13px;font-weight:600;color:#374151;">${m.skill}</span>
+                  </div>
+                  <a href="${m.learnUrl}" target="_blank" style="font-size:11px;font-weight:600;color:#0d1b2a;padding:4px 10px;border:1.5px solid #0d1b2a;border-radius:6px;text-decoration:none;">Learn →</a>
+                </div>`;
+              }).join('')}
+            </div>` : ''}
+
+            <!-- Extra skills -->
+            ${data.extraSkills && data.extraSkills.length > 0 ? `
+            <h4 style="font-size:13px;margin:18px 0 8px;">⭐ Your Bonus Skills</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${data.extraSkills.map(s=>`<span style="padding:3px 10px;background:#e0f2fe;color:#0369a1;border-radius:20px;font-size:12px;">${s}</span>`).join('')}
+            </div>` : ''}
+
+            <button onclick="this.closest('div[style*=fixed]').remove()"
+              style="width:100%;margin-top:20px;padding:10px;background:#0d1b2a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">
+              Close
+            </button>
+          </div>`;
+
+        overlay.innerHTML = html;
+        document.body.appendChild(overlay);
+      } catch(e) {
+        Toast.show('Could not load job details: ' + e.message, 'error');
+      }
+    }
+</script>
+</body>
+</html>

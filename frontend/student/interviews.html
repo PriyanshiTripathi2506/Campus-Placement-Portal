@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Interviews – AI Placement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/styles.css"/>
+    <style>
+        .interview-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px;transition:var(--transition);position:relative;overflow:hidden;}
+        .interview-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+        .interview-card.status-scheduled::before{background:var(--blue);}
+        .interview-card.status-completed::before{background:var(--green);}
+        .interview-card.status-pending::before{background:var(--amber);}
+        .interview-card.status-cancelled::before{background:var(--red);}
+        .interview-card:hover{box-shadow:var(--shadow);transform:translateY(-2px);}
+        .interview-type-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:700;}
+        .type-online{background:#dbeafe;color:#1d4ed8;}
+        .type-inperson{background:#dcfce7;color:#166534;}
+        .type-phone{background:#fef3c7;color:#92400e;}
+        .countdown-box{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-radius:var(--radius);padding:16px;text-align:center;}
+        .countdown-num{font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--amber);}
+        .tip-card{background:var(--gray-50);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;gap:12px;align-items:flex-start;}
+        .tip-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+        .timeline-item{display:flex;gap:14px;margin-bottom:0;}
+        .tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:6px;}
+        .tl-line{width:2px;background:var(--border);flex-shrink:0;margin:0 auto;}
+        .prep-checklist label{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;transition:var(--transition);font-size:14px;}
+        .prep-checklist label:hover{background:var(--gray-50);border-color:var(--teal);}
+        .prep-checklist input[type=checkbox]:checked + span{text-decoration:line-through;color:var(--text-muted);}
+    </style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><div class="brand-icon">🎓</div><h2>AI Placement</h2><span>Student Portal</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <div class="nav-item" data-page="dashboard.html"><div class="nav-icon">📊</div><span>Dashboard</span></div>
+            <div class="nav-item" data-page="jobs.html"><div class="nav-icon">💼</div><span>Browse Jobs</span></div>
+            <div class="nav-item" data-page="applications.html"><div class="nav-icon">📋</div><span>My Applications</span></div>
+            <div class="nav-section">AI Features</div>
+            <div class="nav-item" data-page="skill-analysis.html"><div class="nav-icon">🧠</div><span>Skill Analysis</span></div>
+            <div class="nav-item" data-page="skill-gap.html"><div class="nav-icon">📈</div><span>Skill Gap</span></div>
+            <div class="nav-item" data-page="resume-parser.html"><div class="nav-icon">📄</div><span>Resume Parser</span></div>
+            <div class="nav-item" data-page="learning.html"><div class="nav-icon">📚</div><span>Learning Path</span></div>
+            <div class="nav-item" data-page="mock-test.html"><div class="nav-icon">📝</div><span>Mock Tests</span></div>
+            <div class="nav-section">Placement</div>
+            <div class="nav-item active" data-page="interviews.html"><div class="nav-icon">🗓️</div><span>Interviews</span></div>
+            <div class="nav-section">Account</div>
+            <div class="nav-item" data-page="profile.html"><div class="nav-icon">👤</div><span>My Profile</span></div>
+            <div class="nav-item" data-page="chatbot.html"><div class="nav-icon">🤖</div><span>AI Career Guide</span></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="s-avatar" id="s-avatar">S</div>
+                <div class="s-info"><div class="s-name" id="s-name">Student</div><div class="s-role">Student</div></div>
+                <button class="btn-logout">🚪 Logout</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>🗓️ Interview Schedule</h1><p id="topbar-sub">Upcoming interviews & preparation tips</p></div>
+            <div class="topbar-right">
+                <span class="ai-badge" style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#8b5cf6,#3b82f6);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;">🤖 AI Powered</span>
+                <button class="topbar-btn" id="sidebar-toggle">☰</button>
+            </div>
+        </div>
+        <div class="page">
+
+            <!-- SDG Banner -->
+            <div style="margin-bottom:20px;"><span style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#059669,#0d9488);color:#fff;padding:8px 16px;border-radius:10px;font-size:12px;font-weight:600;">🌍 SDG 8 – Decent Work & Economic Growth &nbsp;|&nbsp; Supporting Career Access for All Students</span></div>
+
+            <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+                <div class="stat-card c-blue"><div class="stat-icon">🗓️</div><div class="stat-num" id="st-upcoming">0</div><div class="stat-lbl">Upcoming</div></div>
+                <div class="stat-card c-green"><div class="stat-icon">✅</div><div class="stat-num" id="st-completed">0</div><div class="stat-lbl">Completed</div></div>
+                <div class="stat-card c-amber"><div class="stat-icon">⏳</div><div class="stat-num" id="st-pending">0</div><div class="stat-lbl">Pending</div></div>
+                <div class="stat-card c-purple"><div class="stat-icon">🏆</div><div class="stat-num" id="st-selected">0</div><div class="stat-lbl">Selected</div></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:24px;margin-bottom:28px;">
+
+                <!-- Interview List -->
+                <div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                        <h2 style="font-size:16px;font-weight:700;color:var(--navy);">All Interviews</h2>
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn btn-outline btn-sm filter-tab-btn active" data-filter="all">All</button>
+                            <button class="btn btn-outline btn-sm filter-tab-btn" data-filter="SCHEDULED">Upcoming</button>
+                            <button class="btn btn-outline btn-sm filter-tab-btn" data-filter="COMPLETED">Done</button>
+                        </div>
+                    </div>
+                    <div id="interview-list" style="display:flex;flex-direction:column;gap:12px;">
+                        <div style="text-align:center;padding:60px;color:var(--text-muted);">Loading interviews...</div>
+                    </div>
+                </div>
+
+                <!-- Right Panel -->
+                <div style="display:flex;flex-direction:column;gap:20px;">
+
+                    <!-- Countdown to next interview -->
+                    <div class="card">
+                        <div class="card-header"><div><h3>⏰ Next Interview</h3><p>Countdown timer</p></div></div>
+                        <div class="card-body" id="countdown-panel">
+                            <div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;">No upcoming interviews scheduled</div>
+                        </div>
+                    </div>
+
+                    <!-- Interview Tips -->
+                    <div class="card">
+                        <div class="card-header"><div><h3>🤖 AI Interview Tips</h3><p>Personalized preparation</p></div></div>
+                        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;" id="tips-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preparation Checklist -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;">
+                <div class="card">
+                    <div class="card-header"><div><h3>✅ Interview Prep Checklist</h3><p>Complete before your interview</p></div></div>
+                    <div class="card-body">
+                        <div class="prep-checklist" id="checklist"></div>
+                        <div style="margin-top:14px;padding:12px;background:var(--gray-50);border-radius:var(--radius-sm);text-align:center;">
+                            <span id="checklist-progress" style="font-size:13px;font-weight:700;color:var(--navy);">0 / 8 completed</span>
+                            <div style="height:6px;background:var(--gray-200);border-radius:99px;margin-top:8px;overflow:hidden;">
+                                <div id="checklist-bar" style="height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:99px;width:0%;transition:width .5s;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interview Journey Timeline -->
+                <div class="card">
+                    <div class="card-header"><div><h3>📍 Application Journey</h3><p>Your placement progress</p></div></div>
+                    <div class="card-body" id="journey-timeline"></div>
+                </div>
+            </div>
+
+            <!-- Notification History -->
+            <div class="card">
+                <div class="card-header"><div><h3>🔔 Notifications & Updates</h3><p>Recent placement activity</p></div><button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark All Read</button></div>
+                <div class="card-body p0">
+                    <div id="notifications-list"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<div class="chatbot-btn" id="chatbot-btn">🤖</div>
+<div class="chatbot-win" id="chatbot-win">
+    <div class="chat-hdr"><div class="chat-avatar">🤖</div><div><h4>AI Career Guide</h4><p>Ask me anything</p></div></div>
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div class="chat-input-row"><input id="chat-input" placeholder="Type your question…"/><button class="chat-send" id="chat-send">➤</button></div>
+</div>
+
+<script src="../assets/js/utils.js"></script>
+<script>
+if (!Auth.require('STUDENT')) throw 0;
+setupSidebar('Student');
+setupChatbot();
+
+// Mock interview data (in real app comes from API)
+const MOCK_INTERVIEWS = [
+    {
+        id:1, company:'TechCorp Solutions', role:'Software Engineer',
+        date: new Date(Date.now() + 2*24*60*60*1000).toISOString(),
+        type:'ONLINE', status:'SCHEDULED', round:'Technical Round 1',
+        interviewer:'Mr. Sharma', link:'https://meet.google.com/abc-xyz',
+        notes:'Focus on DSA — arrays, trees. Prepare 2 projects to discuss.',
+        skills:['Java','DSA','System Design']
+    },
+    {
+        id:2, company:'Infosys', role:'Systems Engineer',
+        date: new Date(Date.now() + 5*24*60*60*1000).toISOString(),
+        type:'INPERSON', status:'SCHEDULED', round:'HR Round',
+        interviewer:'Ms. Priya', link:null,
+        notes:'Be ready for behavioral questions. Dress formally.',
+        skills:['Communication','Problem Solving']
+    },
+    {
+        id:3, company:'FinServe Ltd', role:'Data Analyst',
+        date: new Date(Date.now() - 7*24*60*60*1000).toISOString(),
+        type:'PHONE', status:'COMPLETED', round:'Initial Screening',
+        interviewer:'HR Team', link:null,
+        notes:'Result: Passed to next round',
+        skills:['SQL','Python','Excel']
+    },
+    {
+        id:4, company:'StartupX', role:'Full Stack Developer',
+        date: new Date(Date.now() - 3*24*60*60*1000).toISOString(),
+        type:'ONLINE', status:'COMPLETED', round:'Technical Assessment',
+        interviewer:'CTO', link:null,
+        notes:'Result: Under Review',
+        skills:['React','Node.js','MongoDB']
+    }
+];
+
+const CHECKLIST_ITEMS = [
+    'Research the company background and products',
+    'Review your resume and be ready to explain every point',
+    'Prepare answers for "Tell me about yourself"',
+    'Practice 3-5 coding problems on LeetCode',
+    'Prepare 2 project explanations with impact metrics',
+    'Test your camera/microphone (for online interviews)',
+    'Keep a copy of your resume handy',
+    'Prepare thoughtful questions to ask the interviewer'
+];
+
+const AI_TIPS = [
+    {icon:'💡', bg:'#fef3c7', text:'For TechCorp\'s Technical Round: Focus on <strong>array manipulation & binary trees</strong>. These are common in their screening process.'},
+    {icon:'🎯', bg:'#dbeafe', text:'Use the <strong>STAR method</strong> (Situation, Task, Action, Result) for all behavioral questions.'},
+    {icon:'🗣️', bg:'#f3e8ff', text:'Speak slowly and think aloud during coding interviews — interviewers value your <strong>thought process</strong> over final answers.'},
+    {icon:'⏱️', bg:'#dcfce7', text:'For Infosys HR round: Prepare answers about <strong>5-year goals, strengths/weaknesses, and teamwork</strong> stories.'},
+];
+
+const NOTIFICATIONS = [
+    {type:'interview', icon:'🗓️', title:'Interview Scheduled', msg:'TechCorp Solutions has scheduled a Technical Round for you.', time:'2 hours ago', read:false, color:'#dbeafe'},
+    {type:'shortlist', icon:'🌟', title:'Shortlisted!', msg:'You have been shortlisted by Infosys for Systems Engineer role.', time:'1 day ago', read:false, color:'#dcfce7'},
+    {type:'status', icon:'🔍', title:'Application Under Review', msg:'StartupX is reviewing your Full Stack Developer application.', time:'3 days ago', read:true, color:'#f3e8ff'},
+    {type:'reminder', icon:'⏰', title:'Interview Reminder', msg:'Your FinServe screening is tomorrow at 11 AM. All the best!', time:'8 days ago', read:true, color:'#fef3c7'},
+];
+
+let currentFilter = 'all';
+let interviews = [...MOCK_INTERVIEWS];
+
+// Try fetch from API
+async function loadFromAPI() {
+    try {
+        const apps = await Api.get('/student/applications');
+        // Build interviews from shortlisted applications
+        const fromAPI = apps
+            .filter(a => a.status === 'SHORTLISTED' || a.status === 'PLACED')
+            .map((a, i) => ({
+                id: 100+i, company: a.job?.company?.name || 'Company',
+                role: a.job?.role || 'Role',
+                date: new Date(Date.now() + (i+1)*3*24*60*60*1000).toISOString(),
+                type: ['ONLINE','INPERSON','PHONE'][i%3],
+                status: a.status === 'PLACED' ? 'COMPLETED' : 'SCHEDULED',
+                round: 'Interview Round',
+                interviewer: 'HR Team', link: null,
+                notes: a.feedback || 'Check your email for details.',
+                skills: (a.job?.requiredSkills || '').split(',').slice(0,3)
+            }));
+        if (fromAPI.length) interviews = [...fromAPI, ...MOCK_INTERVIEWS.filter(m=>m.status==='COMPLETED').slice(0,1)];
+    } catch(e) {}
+    renderAll();
+}
+
+function renderInterviews() {
+    const filtered = currentFilter === 'all' ? interviews : interviews.filter(i=>i.status===currentFilter);
+    const el = document.getElementById('interview-list');
+    if (!filtered.length) {
+        el.innerHTML = `<div style="text-align:center;padding:60px;color:var(--text-muted);"><div style="font-size:48px;margin-bottom:12px;">📭</div><h3 style="font-size:15px;">No interviews in this category</h3></div>`;
+        return;
+    }
+    el.innerHTML = filtered.map(iv => {
+        const d = new Date(iv.date);
+        const isPast = d < new Date();
+        const typeMap = {ONLINE:{cls:'type-online',icon:'💻',label:'Online'},INPERSON:{cls:'type-inperson',icon:'🏢',label:'In-Person'},PHONE:{cls:'type-phone',icon:'📞',label:'Phone'}};
+        const t = typeMap[iv.type] || typeMap.ONLINE;
+        const statusMap = {SCHEDULED:{cls:'c-blue',icon:'🗓️',label:'Scheduled'},COMPLETED:{cls:'c-green',icon:'✅',label:'Completed'},PENDING:{cls:'c-amber',icon:'⏳',label:'Pending'},CANCELLED:{cls:'c-red',icon:'❌',label:'Cancelled'}};
+        const s = statusMap[iv.status] || statusMap.PENDING;
+        return `
+        <div class="interview-card status-${iv.status.toLowerCase()}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="width:46px;height:46px;background:var(--gray-100);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--navy);">${iv.company[0]}</div>
+                    <div>
+                        <div style="font-weight:700;font-size:15px;color:var(--navy);">${iv.company}</div>
+                        <div style="font-size:12px;color:var(--text-muted);">${iv.role} · ${iv.round}</div>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <span class="interview-type-badge ${t.cls}">${t.icon} ${t.label}</span>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Round</div>
+                </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);">
+                    📅 <strong style="color:var(--navy);">${d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</strong>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);">
+                    🕐 <strong style="color:var(--navy);">${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</strong>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);">
+                    👤 ${iv.interviewer}
+                </div>
+            </div>
+            ${iv.notes?`<div style="background:var(--gray-50);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--text-muted);margin-bottom:12px;">💬 ${iv.notes}</div>`:''}
+            ${iv.skills&&iv.skills.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">${iv.skills.map(sk=>`<span style="background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;">${sk.trim()}</span>`).join('')}</div>`:''}
+            <div style="display:flex;gap:8px;margin-top:4px;">
+                ${iv.link?`<a href="${iv.link}" target="_blank" class="btn btn-primary btn-sm">📹 Join Meeting</a>`:''}
+                ${iv.status==='SCHEDULED'?`<button class="btn btn-outline btn-sm" onclick="startPrep(${iv.id})">📚 Prepare</button>`:''}
+                ${iv.status==='COMPLETED'?`<span style="color:#22c55e;font-size:12px;font-weight:600;">✅ Interview Done</span>`:''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderCountdown() {
+    const upcoming = interviews.filter(i=>i.status==='SCHEDULED' && new Date(i.date) > new Date()).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
+    const el = document.getElementById('countdown-panel');
+    if (!upcoming) { el.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px;">No upcoming interviews scheduled</div>'; return; }
+    const diff = new Date(upcoming.date) - new Date();
+    const days = Math.floor(diff/(1000*60*60*24));
+    const hrs  = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+    el.innerHTML = `
+        <div class="countdown-box" style="margin-bottom:14px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:2px;opacity:.5;margin-bottom:8px;">NEXT INTERVIEW</div>
+            <div style="font-size:15px;font-weight:700;margin-bottom:12px;">${upcoming.company}</div>
+            <div style="display:flex;gap:16px;justify-content:center;">
+                <div><div class="countdown-num">${days}</div><div style="font-size:10px;opacity:.6;margin-top:2px;">DAYS</div></div>
+                <div style="color:rgba(255,255,255,.3);font-size:28px;font-weight:300;">:</div>
+                <div><div class="countdown-num">${hrs}</div><div style="font-size:10px;opacity:.6;margin-top:2px;">HOURS</div></div>
+            </div>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.6;">${upcoming.round} · ${new Date(upcoming.date).toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long'})}</p>
+        ${upcoming.link?`<a href="${upcoming.link}" target="_blank" class="btn btn-primary btn-sm" style="width:100%;margin-top:10px;text-align:center;">📹 Join Meeting Link</a>`:''}
+    `;
+}
+
+function renderTips() {
+    document.getElementById('tips-list').innerHTML = AI_TIPS.map(t=>`
+        <div class="tip-card">
+            <div class="tip-icon" style="background:${t.bg};">${t.icon}</div>
+            <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">${t.text}</p>
+        </div>`).join('');
+}
+
+function renderChecklist() {
+    const saved = JSON.parse(localStorage.getItem('ps_checklist') || '[]');
+    document.getElementById('checklist').innerHTML = CHECKLIST_ITEMS.map((item,i)=>`
+        <label>
+            <input type="checkbox" ${saved.includes(i)?'checked':''} onchange="updateChecklist(${i},this.checked)" style="width:16px;height:16px;accent-color:var(--teal);">
+            <span>${item}</span>
+        </label>`).join('');
+    updateChecklistBar(saved.length);
+}
+
+function updateChecklist(idx, checked) {
+    let saved = JSON.parse(localStorage.getItem('ps_checklist') || '[]');
+    if (checked && !saved.includes(idx)) saved.push(idx);
+    else if (!checked) saved = saved.filter(i=>i!==idx);
+    localStorage.setItem('ps_checklist', JSON.stringify(saved));
+    updateChecklistBar(saved.length);
+}
+
+function updateChecklistBar(done) {
+    const total = CHECKLIST_ITEMS.length;
+    document.getElementById('checklist-progress').textContent = `${done} / ${total} completed`;
+    document.getElementById('checklist-bar').style.width = `${(done/total)*100}%`;
+}
+
+function renderJourney() {
+    const steps = [
+        {icon:'📝',label:'Applied',done:true,color:'#22c55e'},
+        {icon:'🔍',label:'Under Review',done:true,color:'#3b82f6'},
+        {icon:'🌟',label:'Shortlisted',done:true,color:'#f59e0b'},
+        {icon:'🗓️',label:'Interview Scheduled',done:true,color:'#8b5cf6'},
+        {icon:'✅',label:'Selected',done:false,color:'#94a3b8'},
+        {icon:'🏆',label:'Placed',done:false,color:'#94a3b8'},
+    ];
+    const el = document.getElementById('journey-timeline');
+    el.innerHTML = steps.map((s,i)=>`
+        <div class="timeline-item" style="margin-bottom:${i<steps.length-1?'0':'0'};">
+            <div style="display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0;">
+                <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:${s.done?s.color+'22':'var(--gray-100)'};border:2px solid ${s.done?s.color:'var(--border)'};">${s.icon}</div>
+                ${i<steps.length-1?`<div style="width:2px;height:28px;background:${s.done?s.color:'var(--border)'};margin:4px 0;opacity:.4;"></div>`:''}
+            </div>
+            <div style="flex:1;padding-top:6px;margin-bottom:${i<steps.length-1?'0':'0'};">
+                <div style="font-size:13px;font-weight:${s.done?'700':'500'};color:${s.done?'var(--navy)':'var(--text-muted)'};">${s.label}</div>
+            </div>
+            ${s.done?`<div style="width:14px;height:14px;background:#22c55e;border-radius:50%;flex-shrink:0;margin-top:10px;"></div>`:`<div style="width:14px;height:14px;background:var(--gray-200);border-radius:50%;flex-shrink:0;margin-top:10px;"></div>`}
+        </div>`).join('');
+}
+
+function renderNotifications() {
+    document.getElementById('notifications-list').innerHTML = NOTIFICATIONS.map((n,i)=>`
+        <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);background:${n.read?'var(--white)':'var(--gray-50)'};transition:var(--transition);">
+            <div style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:${n.color};flex-shrink:0;">${n.icon}</div>
+            <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px;">
+                    <span style="font-weight:700;font-size:13px;color:var(--navy);">${n.title}</span>
+                    ${!n.read?'<span style="width:7px;height:7px;background:#3b82f6;border-radius:50%;"></span>':''}
+                </div>
+                <p style="font-size:13px;color:var(--text-muted);">${n.msg}</p>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;">${n.time}</div>
+        </div>`).join('');
+}
+
+function updateStats() {
+    document.getElementById('st-upcoming').textContent = interviews.filter(i=>i.status==='SCHEDULED').length;
+    document.getElementById('st-completed').textContent = interviews.filter(i=>i.status==='COMPLETED').length;
+    document.getElementById('st-pending').textContent = interviews.filter(i=>i.status==='PENDING').length;
+    document.getElementById('st-selected').textContent = 1; // mock
+}
+
+function startPrep(id) {
+    Toast.show('Opening preparation resources for this interview...', 'info');
+    setTimeout(()=>location.href='mock-test.html', 1200);
+}
+
+function markAllRead() {
+    NOTIFICATIONS.forEach(n=>n.read=true);
+    renderNotifications();
+    Toast.show('All notifications marked as read', 'success');
+}
+
+// Filter tab buttons
+document.querySelectorAll('.filter-tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        document.querySelectorAll('.filter-tab-btn').forEach(b=>b.classList.remove('active','btn-primary'));
+        document.querySelectorAll('.filter-tab-btn').forEach(b=>b.classList.add('btn-outline'));
+        btn.classList.add('active','btn-primary');
+        btn.classList.remove('btn-outline');
+        currentFilter = btn.dataset.filter;
+        renderInterviews();
+    });
+});
+
+function renderAll() {
+    updateStats();
+    renderInterviews();
+    renderCountdown();
+    renderTips();
+    renderChecklist();
+    renderJourney();
+    renderNotifications();
+}
+
+loadFromAPI();
+</script>
+</body>
+</html>

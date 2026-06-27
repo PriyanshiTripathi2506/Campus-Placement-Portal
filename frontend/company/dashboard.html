@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Company Dashboard – CPMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/styles.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><div class="brand-icon">🏢</div><h2>Campus Placement</h2><span>Company Portal</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <div class="nav-item active" data-page="dashboard.html"><div class="nav-icon">📊</div><span>Dashboard</span></div>
+            <div class="nav-item" data-page="post-job.html"><div class="nav-icon">➕</div><span>Post Job</span></div>
+            <div class="nav-item" data-page="applicants.html"><div class="nav-icon">👥</div><span>Applicants</span></div>
+            <div class="nav-item" data-page="shortlist.html"><div class="nav-icon">🌟</div><span>Shortlist</span></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="s-avatar" id="s-avatar">C</div>
+                <div class="s-info"><div class="s-name" id="s-name">Company</div><div class="s-role" id="s-role">HR Manager</div></div>
+                <button class="btn-logout" title="Logout">🚪 Logout</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>Company Dashboard</h1><p id="topbar-sub">Manage jobs and applicants</p></div>
+            <div class="topbar-right">
+                <a href="post-job.html" class="btn btn-amber btn-sm">+ Post New Job</a>
+                <button class="topbar-btn" id="sidebar-toggle">☰</button>
+            </div>
+        </div>
+        <div class="page">
+
+            <div class="stats-grid">
+                <div class="stat-card c-blue"><div class="stat-icon">💼</div><div class="stat-num" id="st-total">--</div><div class="stat-lbl">Total Jobs</div></div>
+                <div class="stat-card c-green"><div class="stat-icon">🟢</div><div class="stat-num" id="st-active">--</div><div class="stat-lbl">Active Jobs</div></div>
+                <div class="stat-card c-amber"><div class="stat-icon">👥</div><div class="stat-num" id="st-apps">--</div><div class="stat-lbl">Total Applicants</div></div>
+                <div class="stat-card c-purple"><div class="stat-icon">🌟</div><div class="stat-num" id="st-short">--</div><div class="stat-lbl">Shortlisted</div></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:24px;">
+                <div class="card">
+                    <div class="card-header">
+                        <div><h3>Your Job Postings</h3><p>All posted opportunities</p></div>
+                        <a href="post-job.html" class="btn btn-primary btn-sm">+ Post Job</a>
+                    </div>
+                    <div class="tbl-wrap">
+                        <table class="tbl">
+                            <thead><tr><th>Role</th><th>Applicants</th><th>Deadline</th><th>Status</th><th>TPO Status</th><th>Actions</th></tr></thead>
+                            <tbody id="jobs-body"><tr><td colspan="5" style="padding:32px;text-align:center;color:#94a3b8;">Loading…</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div><h3>Applicants per Job</h3><p>Current distribution</p></div></div>
+                    <div class="card-body"><div style="height:240px;"><canvas id="barChart"></canvas></div></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="../assets/js/utils.js"></script>
+<script>
+    if (!Auth.require('COMPANY')) throw 0;
+    setupSidebar('HR Manager');
+
+    async function load() {
+      try {
+        const [stats, jobs] = await Promise.all([Api.get('/company/dashboard'), Api.get('/company/jobs')]);
+        document.getElementById('st-total').textContent  = stats.totalJobs       || 0;
+        document.getElementById('st-active').textContent = stats.activeJobs      || 0;
+        document.getElementById('st-apps').textContent   = stats.totalApplicants || 0;
+        document.getElementById('st-short').textContent  = stats.shortlisted     || 0;
+        renderTable(jobs);
+        renderChart(jobs);
+      } catch(e) { Toast.show('Failed to load dashboard','error'); }
+    }
+
+    function renderTable(jobs) {
+      const tbody = document.getElementById('jobs-body');
+      if (!jobs.length) { tbody.innerHTML = `<tr><td colspan="5" style="padding:32px;text-align:center;color:#94a3b8;">No jobs posted yet. <a href="post-job.html" style="color:#0d1b2a;font-weight:600;">Post your first job →</a></td></tr>`; return; }
+      tbody.innerHTML = jobs.map(j => `
+        <tr>
+          <td><div style="font-weight:600;font-size:13px;">${j.role}</div><div style="font-size:11px;color:#94a3b8;">${j.ctc||''}</div></td>
+          <td><span style="background:#eff6ff;color:#2563eb;padding:4px 12px;border-radius:6px;font-weight:600;font-size:13px;">${(j.applications||[]).length}</span></td>
+          <td style="font-size:13px;color:#64748b;">${j.applicationDeadline?UI.date(j.applicationDeadline):'Open'}</td>
+          <td>${UI.badge(j.status)}</td>
+          <td>
+            ${j.tpoApproved
+              ? `<span style="background:#dcfce7;color:#16a34a;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;">✅ Approved</span>`
+              : `<span style="background:#fef9c3;color:#854d0e;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;">⏳ Pending TPO</span>`}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="applicants.html" onclick="sessionStorage.setItem('viewJobId','${j.id}')" class="btn btn-outline btn-sm">👥 View</a>
+              <button class="btn btn-danger btn-sm" onclick="del(${j.id})">🗑</button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderChart(jobs) {
+      const top = jobs.slice(0,6);
+      new Chart(document.getElementById('barChart').getContext('2d'), {
+        type:'bar',
+        data:{
+          labels: top.map(j => j.role.length>15?j.role.slice(0,15)+'…':j.role),
+          datasets:[{ label:'Applicants', data: top.map(j=>(j.applications||[]).length),
+                      backgroundColor:['#0d1b2a','#1b2d42','#f59e0b','#14b8a6','#8b5cf6','#22c55e'],
+                      borderRadius:6, borderWidth:0 }]
+        },
+        options:{ plugins:{legend:{display:false}},
+                  scales:{ y:{beginAtZero:true,grid:{color:'#f1f5f9'}}, x:{grid:{display:false}} } }
+      });
+    }
+
+    async function del(id) {
+      if (!confirm('Delete this job? All applications will be removed.')) return;
+      try { await Api.delete(`/company/jobs/${id}`); Toast.show('Job deleted','success'); load(); }
+      catch(e) { Toast.show(e.message,'error'); }
+    }
+
+    load();
+</script>
+</body>
+</html>

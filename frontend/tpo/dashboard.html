@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Dashboard – TPO Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/styles.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><div class="brand-icon">🎯</div><h2>Campus Placement</h2><span>TPO Admin Panel</span></div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Overview</div>
+            <div class="nav-item active" data-page="dashboard.html"><div class="nav-icon">📊</div><span>Dashboard</span></div>
+            <div class="nav-section">Manage</div>
+            <div class="nav-item" data-page="students.html"><div class="nav-icon">👨‍🎓</div><span>Students</span></div>
+            <div class="nav-item" data-page="companies.html"><div class="nav-icon">🏢</div><span>Companies</span></div>
+            <div class="nav-item" data-page="jobs.html"><div class="nav-icon">💼</div><span>All Jobs</span></div>
+            <div class="nav-item" data-page="reports.html"><div class="nav-icon">📈</div><span>Reports</span></div>
+            <div class="nav-item" data-page="dashboard.html#notices"><div class="nav-icon">📢</div><span>Notices</span></div>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="s-avatar" id="s-avatar">T</div>
+                <div class="s-info"><div class="s-name" id="s-name">TPO Admin</div><div class="s-role" id="s-role">Placement Officer</div></div>
+                <button class="btn-logout" title="Logout">🚪 Logout</button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>TPO Dashboard</h1><p id="topbar-sub">Welcome back!</p></div>
+            <div class="topbar-right"><button class="topbar-btn" id="sidebar-toggle">☰</button></div>
+        </div>
+        <div class="page">
+
+            <!-- STATS GRID -->
+            <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+                <div class="stat-card c-blue">
+                    <div class="stat-icon">👨‍🎓</div>
+                    <div class="stat-num" id="st-students">--</div>
+                    <div class="stat-lbl">Total Students</div>
+                </div>
+                <div class="stat-card c-amber">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-num" id="st-pending">--</div>
+                    <div class="stat-lbl">Pending Approvals</div>
+                </div>
+                <div class="stat-card c-green">
+                    <div class="stat-icon">🏢</div>
+                    <div class="stat-num" id="st-companies">--</div>
+                    <div class="stat-lbl">Active Companies</div>
+                </div>
+                <div class="stat-card c-purple">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-num" id="st-placed">--</div>
+                    <div class="stat-lbl">Students Placed</div>
+                </div>
+            </div>
+
+            <!-- SECOND ROW STATS -->
+            <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-top:0;">
+                <div class="stat-card c-green">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-num" id="st-approved-students">--</div>
+                    <div class="stat-lbl">Approved Students</div>
+                </div>
+                <div class="stat-card c-blue">
+                    <div class="stat-icon">💼</div>
+                    <div class="stat-num" id="st-jobs">--</div>
+                    <div class="stat-lbl">Active Jobs</div>
+                </div>
+                <div class="stat-card c-amber">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-num" id="st-applications">--</div>
+                    <div class="stat-lbl">Total Applications</div>
+                </div>
+                <div class="stat-card c-purple">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-num" id="st-placement-pct">--%</div>
+                    <div class="stat-lbl">Placement Rate</div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+                <div class="card">
+                    <div class="card-header"><div><h3>Branch-wise Placements</h3><p>Students placed per branch</p></div></div>
+                    <div class="card-body"><div style="height:260px;"><canvas id="branchChart"></canvas></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div><h3>Application Status</h3><p>Breakdown of all applications</p></div></div>
+                    <div class="card-body"><div style="height:260px;"><canvas id="statusChart"></canvas></div></div>
+                </div>
+            </div>
+
+            <!-- PENDING APPROVALS SECTION -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+
+                <!-- Pending Students -->
+                <div class="card">
+                    <div class="card-header">
+                        <div><h3>⏳ Pending Students</h3><p id="pending-students-sub">Awaiting approval</p></div>
+                        <a href="students.html" class="btn btn-outline btn-sm">View All</a>
+                    </div>
+                    <div id="pending-students-list" style="padding:16px;">
+                        <div style="text-align:center;padding:20px;color:#94a3b8;">Loading…</div>
+                    </div>
+                </div>
+
+                <!-- Pending Companies -->
+                <div class="card">
+                    <div class="card-header">
+                        <div><h3>⏳ Pending Companies</h3><p id="pending-companies-sub">Awaiting approval</p></div>
+                        <a href="companies.html" class="btn btn-outline btn-sm">View All</a>
+                    </div>
+                    <div id="pending-companies-list" style="padding:16px;">
+                        <div style="text-align:center;padding:20px;color:#94a3b8;">Loading…</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ═══════ NOTICES PANEL ═══════ -->
+            <div class="card" style="margin-top:28px;">
+                <div class="card-header" style="display:flex;align-items:center;justify-content:space-between;">
+                    <div>
+                        <h3>📢 Notices &amp; Announcements</h3>
+                        <p>Post notices for students — general, company-specific, or urgent</p>
+                    </div>
+                    <button onclick="document.getElementById('notice-form-wrap').style.display=document.getElementById('notice-form-wrap').style.display==='none'?'block':'none'"
+                            class="btn btn-primary btn-sm">＋ Post Notice</button>
+                </div>
+
+                <!-- Post Notice Form -->
+                <div id="notice-form-wrap" style="display:none;padding:20px;border-bottom:1px solid var(--border);background:#f8fafc;">
+                    <div style="display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:12px;">
+                        <input id="n-title" class="form-control" placeholder="Notice title *"/>
+                        <select id="n-type" class="form-control" style="min-width:140px;">
+                            <option value="GENERAL">📢 General</option>
+                            <option value="COMPANY">🏢 Company</option>
+                            <option value="URGENT">🚨 Urgent</option>
+                        </select>
+                    </div>
+                    <textarea id="n-content" class="form-control" rows="3" placeholder="Notice content *" style="margin-bottom:12px;resize:vertical;"></textarea>
+
+                    <!-- File attachment -->
+                    <div style="margin-bottom:14px;">
+                        <label style="display:block;font-size:12px;font-weight:600;color:#64748b;margin-bottom:6px;">📎 Attach Document <span style="font-weight:400;">(optional — PDF, DOCX, image, etc. Max 10 MB)</span></label>
+                        <div id="n-drop-zone" onclick="document.getElementById('n-file').click()"
+                             ondragover="event.preventDefault();this.style.borderColor='#0d1b2a'"
+                             ondragleave="this.style.borderColor='#cbd5e1'"
+                             ondrop="handleNoticeDrop(event)"
+                             style="border:2px dashed #cbd5e1;border-radius:10px;padding:18px 20px;cursor:pointer;
+                                    display:flex;align-items:center;gap:12px;background:#fff;transition:border-color .2s;">
+                            <span style="font-size:26px;">📄</span>
+                            <div>
+                                <div id="n-file-label" style="font-size:13px;font-weight:500;color:#475569;">Click or drag a file here to attach</div>
+                                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">PDF, DOCX, XLSX, PNG, JPG — max 10 MB</div>
+                            </div>
+                            <input type="file" id="n-file" style="display:none"
+                                   accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.txt"
+                                   onchange="onNoticeFileSelected(this)"/>
+                            <button id="n-file-clear" onclick="clearNoticeFile(event)"
+                                    style="display:none;margin-left:auto;background:none;border:none;cursor:pointer;font-size:18px;color:#94a3b8;"
+                                    title="Remove file">✕</button>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <button onclick="postNotice()" class="btn btn-primary btn-sm">📤 Post Notice</button>
+                        <button onclick="document.getElementById('notice-form-wrap').style.display='none';clearNoticeFile()" class="btn btn-outline btn-sm">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Notices List -->
+                <div id="tpo-notices-body" style="padding:16px;">
+                    <div style="text-align:center;padding:20px;color:#94a3b8;">Loading notices…</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="../assets/js/utils.js"></script>
+<script>
+    if (!Auth.require('TPO')) throw 0;
+    setupSidebar('Placement Officer');
+
+    async function load() {
+        try {
+            const [analytics, students, companies] = await Promise.all([
+                Api.get('/tpo/analytics'),
+                Api.get('/tpo/students?status=PENDING'),
+                Api.get('/tpo/companies?status=PENDING')
+            ]);
+
+            // Fill stats
+            document.getElementById('st-students').textContent          = analytics.totalStudents || 0;
+            document.getElementById('st-pending').textContent           = analytics.pendingStudents || 0;
+            document.getElementById('st-companies').textContent         = analytics.approvedCompanies || 0;
+            document.getElementById('st-placed').textContent            = analytics.placedStudents || 0;
+            document.getElementById('st-approved-students').textContent = analytics.approvedStudents || 0;
+            document.getElementById('st-jobs').textContent              = analytics.activeJobs || 0;
+            document.getElementById('st-applications').textContent      = analytics.totalApplications || 0;
+
+            const pct = analytics.approvedStudents > 0
+                ? Math.round((analytics.placedStudents / analytics.approvedStudents) * 100)
+                : 0;
+            document.getElementById('st-placement-pct').textContent = pct + '%';
+
+            // Update welcome message
+            document.getElementById('topbar-sub').textContent =
+                `Welcome, ${Auth.getName()?.split(' ')[0] || 'Admin'}! You have ${analytics.pendingStudents || 0} pending student approvals.`;
+
+            // Charts
+            renderBranchChart(analytics);
+            renderStatusChart(analytics);
+
+            // Pending lists
+            renderPendingStudents(students);
+            renderPendingCompanies(companies);
+
+        } catch(e) {
+            Toast.show('Failed to load dashboard: ' + e.message, 'error');
+        }
+    }
+
+    function renderBranchChart(a) {
+        const data   = a.placedByBranch || {};
+        const labels = Object.keys(data).length ? Object.keys(data) : ['No data'];
+        const values = Object.values(data).length ? Object.values(data) : [0];
+        new Chart(document.getElementById('branchChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Placed',
+                    data: values,
+                    backgroundColor: ['#0d1b2a','#f59e0b','#14b8a6','#8b5cf6','#22c55e','#3b82f6'],
+                    borderRadius: 8,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    function renderStatusChart(a) {
+        const appsByStatus = a.applicationsByStatus || {};
+        const labels = Object.keys(appsByStatus).length
+            ? Object.keys(appsByStatus)
+            : ['APPLIED','SHORTLISTED','PLACED','REJECTED'];
+        const values = Object.values(appsByStatus).length
+            ? Object.values(appsByStatus)
+            : [0, 0, 0, 0];
+        const colors = {
+            APPLIED: '#3b82f6', UNDER_REVIEW: '#f59e0b',
+            SHORTLISTED: '#22c55e', PLACED: '#8b5cf6', REJECTED: '#ef4444'
+        };
+        new Chart(document.getElementById('statusChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: labels.map(l => colors[l] || '#94a3b8'),
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                plugins: { legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } } },
+                cutout: '65%'
+            }
+        });
+    }
+
+    function renderPendingStudents(students) {
+        const list = document.getElementById('pending-students-list');
+        const pending = students.filter(s => s.approvalStatus === 'PENDING').slice(0, 5);
+        document.getElementById('pending-students-sub').textContent =
+            `${pending.length} student${pending.length !== 1 ? 's' : ''} awaiting approval`;
+
+        if (!pending.length) {
+            list.innerHTML = UI.empty('No pending students', '✅', 'All caught up!');
+            return;
+        }
+        list.innerHTML = pending.map(s => `
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+                <div style="width:36px;height:36px;background:linear-gradient(135deg,#0d1b2a,#243b55);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#f59e0b;flex-shrink:0;">
+                    ${UI.initials(s.name)}
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-weight:600;font-size:13px;">${s.name}</div>
+                    <div style="font-size:11px;color:#94a3b8;">${s.branch || '—'} · CGPA: ${s.cgpa || '—'}</div>
+                </div>
+                <div style="display:flex;gap:5px;">
+                    <button class="btn btn-success btn-sm" onclick="approveStudent(${s.id})">✅</button>
+                    <button class="btn btn-danger btn-sm"  onclick="rejectStudent(${s.id})">✕</button>
+                </div>
+            </div>`).join('');
+    }
+
+    function renderPendingCompanies(companies) {
+        const list = document.getElementById('pending-companies-list');
+        const pending = companies.filter(c => c.approvalStatus === 'PENDING').slice(0, 5);
+        document.getElementById('pending-companies-sub').textContent =
+            `${pending.length} compan${pending.length !== 1 ? 'ies' : 'y'} awaiting approval`;
+
+        if (!pending.length) {
+            list.innerHTML = UI.empty('No pending companies', '✅', 'All caught up!');
+            return;
+        }
+        list.innerHTML = pending.map(c => `
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+                <div style="width:36px;height:36px;background:#0d1b2a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#f59e0b;flex-shrink:0;">
+                    ${UI.logoLetter(c.name)}
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-weight:600;font-size:13px;">${c.name}</div>
+                    <div style="font-size:11px;color:#94a3b8;">${c.industry || '—'} · ${c.location || '—'}</div>
+                </div>
+                <div style="display:flex;gap:5px;">
+                    <button class="btn btn-success btn-sm" onclick="approveCompany(${c.id})">✅</button>
+                    <button class="btn btn-danger btn-sm"  onclick="rejectCompany(${c.id})">✕</button>
+                </div>
+            </div>`).join('');
+    }
+
+    async function approveStudent(id) {
+        try { await Api.put(`/tpo/students/${id}/approve`); Toast.show('Student approved ✅', 'success'); await reloadPending(); }
+        catch(e) { Toast.show(e.message, 'error'); }
+    }
+    async function rejectStudent(id) {
+        if (!confirm('Reject this student?')) return;
+        try { await Api.put(`/tpo/students/${id}/reject`); Toast.show('Student rejected', 'warning'); await reloadPending(); }
+        catch(e) { Toast.show(e.message, 'error'); }
+    }
+    async function approveCompany(id) {
+        try { await Api.put(`/tpo/companies/${id}/approve`); Toast.show('Company approved ✅', 'success'); await reloadPending(); }
+        catch(e) { Toast.show(e.message, 'error'); }
+    }
+    async function rejectCompany(id) {
+        if (!confirm('Reject this company?')) return;
+        try { await Api.put(`/tpo/companies/${id}/reject`); Toast.show('Company rejected', 'warning'); await reloadPending(); }
+        catch(e) { Toast.show(e.message, 'error'); }
+    }
+
+    async function reloadPending() {
+        try {
+            const [students, companies] = await Promise.all([
+                Api.get('/tpo/students?status=PENDING'),
+                Api.get('/tpo/companies?status=PENDING')
+            ]);
+            renderPendingStudents(students);
+            renderPendingCompanies(companies);
+        } catch(e) {
+            Toast.show('Could not refresh list: ' + e.message, 'error');
+        }
+    }
+
+    // ===== NOTICES =====
+    const NOTICE_TYPE_META = {
+        URGENT:  { icon:'🚨', color:'#b91c1c', bg:'#fef2f2', border:'#fca5a5' },
+        COMPANY: { icon:'🏢', color:'#1d4ed8', bg:'#eff6ff', border:'#93c5fd' },
+        GENERAL: { icon:'📢', color:'#15803d', bg:'#f0fdf4', border:'#86efac' }
+    };
+
+    const API_BASE = (window.location.port === '8080' || window.location.port === '')
+        ? window.location.origin : 'http://localhost:8080';
+
+    async function loadTpoNotices() {
+        const body = document.getElementById('tpo-notices-body');
+        try {
+            const notices = await Api.get('/tpo/notices');
+            if (!notices || notices.length === 0) {
+                body.innerHTML = '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:14px;">No notices posted yet. Use the "Post Notice" button above.</div>';
+                return;
+            }
+            body.innerHTML = notices.map(n => renderNoticeCard(n, true)).join('');
+        } catch(e) {
+            body.innerHTML = `<div style="padding:16px;color:#ef4444;font-size:13px;">⚠️ Could not load notices: ${e.message}</div>`;
+        }
+    }
+
+    function renderNoticeCard(n, showDelete) {
+        const m    = NOTICE_TYPE_META[n.type] || NOTICE_TYPE_META.GENERAL;
+        const date = n.createdAt ? new Date(n.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '';
+        const attachmentHtml = n.attachmentUrl ? (() => {
+            const url  = n.attachmentUrl.startsWith('http') ? n.attachmentUrl : API_BASE + n.attachmentUrl;
+            const name = n.attachmentName || 'Download Attachment';
+            const ext  = name.split('.').pop().toLowerCase();
+            const fileIcon = ext === 'pdf' ? '📕' : ['doc','docx'].includes(ext) ? '📘'
+                           : ['xls','xlsx'].includes(ext) ? '📗'
+                           : ['png','jpg','jpeg','gif'].includes(ext) ? '🖼️' : '📎';
+            return `<a href="${url}" target="_blank" download="${name}"
+                       style="display:inline-flex;align-items:center;gap:6px;margin-top:7px;
+                              padding:6px 12px;background:#fff;border:1px solid ${m.border};
+                              border-radius:7px;text-decoration:none;font-size:12px;
+                              font-weight:600;color:#0d1b2a;transition:all .2s;"
+                       onmouseover="this.style.background='${m.bg}'" onmouseout="this.style.background='#fff'">
+                       ${fileIcon} ${name} <span style="color:#94a3b8;font-weight:400;">↓</span>
+                    </a>`;
+        })() : '';
+
+        return `<div style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;margin-bottom:10px;
+                            background:${m.bg};border:1px solid ${m.border};border-radius:10px;border-left:4px solid ${m.border};">
+            <span style="font-size:20px;">${m.icon}</span>
+            <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;">
+                    <span style="font-weight:700;font-size:13px;color:#0d1b2a;">${n.title}</span>
+                    <span style="font-size:11px;font-weight:600;color:${m.color};padding:1px 7px;border-radius:20px;background:${m.border}30;">${n.type}</span>
+                    ${n.companyName ? `<span style="font-size:11px;color:#64748b;background:#f1f5f9;padding:1px 7px;border-radius:20px;">🏢 ${n.companyName}</span>` : ''}
+                </div>
+                <p style="margin:0 0 4px;font-size:12px;color:#374151;line-height:1.5;">${n.content}</p>
+                ${attachmentHtml}
+                <div style="font-size:11px;color:#94a3b8;margin-top:6px;">${date} · By ${n.postedBy || 'TPO'}</div>
+            </div>
+            ${showDelete ? `<button onclick="deleteNotice(${n.id}, this)" title="Delete notice"
+                style="background:none;border:none;cursor:pointer;font-size:16px;color:#94a3b8;padding:4px;flex-shrink:0;"
+                onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#94a3b8'">🗑</button>` : ''}
+        </div>`;
+    }
+
+    // File selection handlers
+    function onNoticeFileSelected(input) {
+        if (!input.files || !input.files[0]) return;
+        const file = input.files[0];
+        if (file.size > 10 * 1024 * 1024) {
+            Toast.show('File must be under 10 MB', 'error');
+            input.value = '';
+            return;
+        }
+        document.getElementById('n-file-label').textContent = '📎 ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)';
+        document.getElementById('n-file-label').style.color = '#0d1b2a';
+        document.getElementById('n-file-clear').style.display = 'inline';
+    }
+
+    function handleNoticeDrop(e) {
+        e.preventDefault();
+        document.getElementById('n-drop-zone').style.borderColor = '#cbd5e1';
+        const file = e.dataTransfer?.files[0];
+        if (!file) return;
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        document.getElementById('n-file').files = dt.files;
+        onNoticeFileSelected(document.getElementById('n-file'));
+    }
+
+    function clearNoticeFile(e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        document.getElementById('n-file').value = '';
+        document.getElementById('n-file-label').textContent = 'Click or drag a file here to attach';
+        document.getElementById('n-file-label').style.color = '#475569';
+        document.getElementById('n-file-clear').style.display = 'none';
+    }
+
+    async function postNotice() {
+        const title   = document.getElementById('n-title').value.trim();
+        const content = document.getElementById('n-content').value.trim();
+        const type    = document.getElementById('n-type').value;
+        if (!title)   { Toast.show('Title is required', 'error'); return; }
+        if (!content) { Toast.show('Content is required', 'error'); return; }
+
+        // Use FormData so file can be sent as multipart
+        const fd = new FormData();
+        fd.append('title',   title);
+        fd.append('content', content);
+        fd.append('type',    type);
+        const fileInput = document.getElementById('n-file');
+        if (fileInput.files && fileInput.files[0]) {
+            fd.append('attachment', fileInput.files[0]);
+        }
+
+        try {
+            await Api.upload('/tpo/notices', fd);
+            Toast.show('Notice posted! 📢', 'success');
+            document.getElementById('n-title').value   = '';
+            document.getElementById('n-content').value = '';
+            clearNoticeFile();
+            document.getElementById('notice-form-wrap').style.display = 'none';
+            loadTpoNotices();
+        } catch(e) { Toast.show('Failed: ' + e.message, 'error'); }
+    }
+
+    async function deleteNotice(id, btn) {
+        if (!confirm('Delete this notice?')) return;
+        try {
+            await Api.delete(`/tpo/notices/${id}`);
+            Toast.show('Notice deleted', 'warning');
+            btn.closest('div[style]').remove();
+        } catch(e) { Toast.show(e.message, 'error'); }
+    }
+
+    load(); loadTpoNotices();
+</script>
+</body>
+</html>
